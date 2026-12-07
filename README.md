@@ -24,6 +24,12 @@ This fork adds an experimental native Android video surface and uses MediaCodec 
 
 RustDesk still supplies the remote desktop connection and input. This is not a Sunshine/Moonlight stream: the new part is how the Android client decodes and displays RustDesk's video. The original renderer remains available as a fallback.
 
+## Sender compatibility and AMD Linux
+
+The TV client can connect to an ordinary RustDesk sender; installing our sender changes is not required for the TV video path. The sender still decides how to encode video. Our optional sender-status extension adds the information needed for the TV overlay to distinguish HW/HW, SW/HW and other combinations; with an unmodified sender, its encoder status may be unknown.
+
+During testing on our AMD Ryzen AI Max+ 395 Ubuntu system, the normal RustDesk Linux sender did not use the GPU's AV1 hardware encoder even though the hardware supports it. With our separate experimental VA-API patches, that system successfully sent H.265 and AV1 using hardware encoding, including a 4K AV1 test. This is an observation about our configuration, not a claim about every RustDesk version or Linux setup. The patches are optional, are not enabled by default, and do not yet have a fully reproducible portable build. See [the Linux sender patch notes](patches/linux-vaapi/README.md).
+
 ## What is included?
 
 - Experimental hardware decoding of H.264, H.265 and AV1 where the Android device supports it; fallback to the original renderer.
@@ -46,6 +52,10 @@ Der bisherige Android-Client von RustDesk zeichnet den entfernten Desktop über 
 Unser Fork ergänzt eine experimentelle native Android-Videofläche und nutzt MediaCodec, um H.264, H.265 und AV1 auf unterstützten Geräten per Hardware zu decodieren. Damit steht RustDesk der Hardware-Videopfad zur Verfügung; auf geeigneten Fernsehern kann das eine höhere Ausgabeauflösung ermöglichen. **Ob Hardware-Decodierung und tatsächliche 4K-Ausgabe funktionieren, hängt von Gerät, Codec und Anzeigemodus ab und muss separat geprüft werden.**
 
 Die Verbindung und Bedienung bleiben RustDesk. Es ist kein Sunshine-/Moonlight-Stream; geändert wird die Darstellung des RustDesk-Videos auf Android. Die bisherige Darstellung bleibt als Rückfallmöglichkeit erhalten.
+
+**Sender und AMD unter Linux:** Der TV-Client funktioniert grundsätzlich auch mit einem normalen RustDesk-Sender; unsere Senderänderungen sind für den TV-Videopfad nicht erforderlich. Der Sender entscheidet weiterhin über die Codierung. Unsere optionale Erweiterung übermittelt zusätzlich den Encoderstatus für Anzeigen wie `HW/HW` oder `SW/HW`; bei einem unveränderten Sender kann dieser Status unbekannt bleiben.
+
+Bei unserem AMD Ryzen AI Max+ 395 unter Ubuntu fiel uns auf, dass der normale RustDesk-Linux-Sender den vorhandenen AV1-Hardware-Encoder nicht nutzte, obwohl die GPU AV1-Encoding unterstützt. Mit separaten experimentellen VA-API-Patches konnten wir auf diesem System H.265 und AV1 per Hardware senden; AV1 haben wir auch mit 4K getestet. Das ist eine Beobachtung unserer Konfiguration und keine Aussage über jede RustDesk-Version oder jedes Linux-System. Die Patches sind optional und nicht standardmäßig aktiviert; Details stehen in den [Linux-Sender-Hinweisen](patches/linux-vaapi/README.md).
 
 Zusätzlich enthält der Fork eine experimentelle HW-/SW-Anzeige für Sender und Empfänger sowie TV-Menüanpassungen. Für physische Tastaturen gibt es eine Korrektur für die deutsche `<|>`-Taste; optional kann die Menü-Taste als Super-Taste an den entfernten Rechner gesendet werden. Tasten, die das TV-Betriebssystem abfängt, erreichen die App gegebenenfalls nicht. Separate Linux-VA-API-Patches für den Sender sind ebenfalls enthalten.
 
