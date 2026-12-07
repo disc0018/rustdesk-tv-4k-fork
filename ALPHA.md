@@ -35,7 +35,8 @@ published with this source snapshot.
   restored hardware decoding in testing.
 - Motorola Razr 50 Ultra (ARM64): an earlier debug APK was reported to work,
   including a live codec switch. That APK does not contain every change in
-  this source snapshot.
+  this source snapshot. A newer ARM64 debug APK has built but has not yet been
+  tested on this device.
 - An experimental Linux AMD sender was observed encoding AV1 and H.265 through
   VA-API. Other Linux GPU vendors and Windows sender combinations need testing.
 - On the TCL, render callbacks undercount displayed frames. The FPS overlay is
@@ -54,6 +55,13 @@ test application uses the `tv4ktest` Android source set and the optional
 documented in `flutter/android/app/src/tv4ktest/README.md`. Android 32-bit ARM
 and ARM64 must be built and tested separately. The source alpha does not yet
 provide a complete reproducible, cross-platform release build recipe.
+
+For this alpha the generated Flutter-Rust bridge files are included so that
+the tested bridge is available to clean checkouts; they correspond to the
+checked-in `src/flutter_ffi.rs`. They were produced using the existing
+development toolchain and copied into the build, not regenerated during the
+alpha build. Set `TV_ENCODER_STATUS=1` when using `build.py` to compile the
+optional sender-status feature.
 
 Please report device model, Android and app versions, sender OS and GPU, codec,
 resolution, transport, whether the issue occurs after a fresh connection or a
