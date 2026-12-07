@@ -6,7 +6,9 @@
 
 ## Why this fork?
 
-On some TV devices, the Android interface renders at 1080p even though the TV can display 4K video. The regular RustDesk interface can therefore limit the resolution at which the remote image is drawn. This fork experiments with sending the decoded remote image directly to an Android video surface using MediaCodec, instead of drawing each image through the Flutter canvas. On compatible devices this can allow the video path to use a higher output resolution. **Actual 4K output depends on the device, display mode and connection; receiving a 4K stream alone does not prove that the screen is displaying 4K.**
+RustDesk's existing Android client draws the remote desktop through the Flutter canvas rather than using a dedicated native video surface like streaming clients such as Moonlight. On some platforms this path may not benefit from hardware decoding in the same way. On some Google TV and Fire TV devices, the Android interface is rendered at 1080p even when the device can output 4K video, which can limit the resolution of the desktop drawn through that interface.
+
+This fork adds an experimental native Android video surface and uses MediaCodec to decode H.264, H.265 and AV1 in hardware where supported. This makes the hardware video path available to RustDesk's remote desktop and can allow a higher output resolution on compatible TVs. **Hardware decoding and actual 4K output depend on the device, codec and display mode; receiving a 4K stream alone does not prove that the screen is displaying 4K.**
 
 RustDesk still supplies the remote desktop connection and input. This is not a Sunshine/Moonlight stream: the new part is how the Android client decodes and displays RustDesk's video. The original renderer remains available as a fallback.
 
@@ -27,7 +29,9 @@ On the TCL, switching codecs during a session can overflow the video queue and c
 
 **Ein inoffizieller RustDesk-Fork für Android TV und Fire TV mit einem experimentellen Videopfad für hochauflösende TV-Ausgabe.**
 
-Manche Fernseher und TV-Sticks stellen ihre Android-Oberfläche nur in Full HD dar, obwohl sie 4K-Videos ausgeben können. Die normale RustDesk-Oberfläche kann dadurch die Darstellung des entfernten Desktops begrenzen. Unser Ansatz gibt das empfangene Bild über eine Android-Videofläche und den Hardware-Decoder aus, statt es über die Flutter-Oberfläche zu zeichnen. So kann auf geeigneten Geräten eine höhere Ausgabeauflösung möglich werden. **Ob tatsächlich 4K am Bildschirm ankommt, hängt vom Gerät und Anzeigemodus ab und muss separat geprüft werden.**
+Der bisherige Android-Client von RustDesk zeichnet den entfernten Desktop über den Flutter-Canvas. Er verwendet dafür keine eigene native Videofläche wie etwa der Streaming-Client Moonlight. Auf manchen Plattformen kann dieser Darstellungsweg die Hardware-Decodierung nicht auf die gleiche Weise nutzen. Bei einigen Google-TV- und Fire-TV-Geräten wird die Android-Oberfläche nur in Full HD dargestellt, obwohl das Gerät 4K-Videos ausgeben kann. Dadurch kann auch die Auflösung des darüber gezeichneten Desktops begrenzt sein.
+
+Unser Fork ergänzt eine experimentelle native Android-Videofläche und nutzt MediaCodec, um H.264, H.265 und AV1 auf unterstützten Geräten per Hardware zu decodieren. Damit steht RustDesk der Hardware-Videopfad zur Verfügung; auf geeigneten Fernsehern kann das eine höhere Ausgabeauflösung ermöglichen. **Ob Hardware-Decodierung und tatsächliche 4K-Ausgabe funktionieren, hängt von Gerät, Codec und Anzeigemodus ab und muss separat geprüft werden.**
 
 Die Verbindung und Bedienung bleiben RustDesk. Es ist kein Sunshine-/Moonlight-Stream; geändert wird die Darstellung des RustDesk-Videos auf Android. Die bisherige Darstellung bleibt als Rückfallmöglichkeit erhalten.
 
