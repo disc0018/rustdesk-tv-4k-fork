@@ -14,7 +14,7 @@ Mit einer Bluetooth-Tastatur und einer Maus kann eine geeignete TV-Box so als ei
 
 Die **64-Bit-ARM-Version** wurde außerdem auf einem Motorola Razr 50 Ultra mit AV1 getestet. Dabei kam eine frühere Testversion zum Einsatz; die neueste ARM64-Alpha ist auf diesem Gerät noch nicht erneut geprüft.
 
-Die Version ist eine unabhängige Alpha und kein offizielles RustDesk-Release. Fertige Alpha-Downloads sind noch nicht öffentlich verfügbar.
+Die Version ist eine unabhängige Alpha und kein offizielles RustDesk-Release. Die Android-Testversionen stehen bei den [Alpha-Downloads](https://github.com/disc0018/rustdesk-tv-4k-alpha/releases/tag/v0.1.0-alpha.1) bereit.
 
 **An unofficial RustDesk fork for using a remote desktop on Android TV and Fire TV, with an experimental video path designed for high-resolution TV output.**
 
@@ -47,7 +47,7 @@ On our AMD Ryzen AI Max+ 395 with Ubuntu 24.04.4 LTS and kernel `7.0.0-34-generi
 
 An Amazon Fire TV Stick 4K Max (2nd generation) and a TCL 43T7B Google TV have displayed RustDesk AV1 video using hardware decoding. An optimized 32-bit test build is running on the TCL. An earlier ARM64 build was also tested with AV1 on a Motorola Razr 50 Ultra; the latest ARM64 alpha has not yet been retested there. Devices, codecs and resolutions still need broader testing; physical 4K output on every tested TV has not been established.
 
-On the TCL, switching codecs during a session can overflow the video queue and cause a software fallback. Reconnecting restored hardware decoding in our tests. The FPS display can also undercount on this device. These are experimental builds, not an official RustDesk release. No alpha binaries are publicly released yet; upstream RustDesk downloads do not contain these changes. See [ALPHA.md](ALPHA.md) for precise test results, limitations and build information.
+On the TCL, switching codecs during a session can overflow the video queue and cause a software fallback. Reconnecting restored hardware decoding in our tests. The FPS display can also undercount on this device. These are experimental builds, not an official RustDesk release. Get the Android test builds from the [alpha release](https://github.com/disc0018/rustdesk-tv-4k-alpha/releases/tag/v0.1.0-alpha.1); upstream RustDesk downloads do not contain these changes. See [ALPHA.md](ALPHA.md) for precise test results, limitations and build information.
 
 ## Deutsch
 
@@ -67,7 +67,7 @@ Auf unserem AMD Ryzen AI Max+ 395 mit Ubuntu 24.04.4 LTS und Kernel `7.0.0-34-ge
 
 Zusätzlich enthält der Fork eine experimentelle HW-/SW-Anzeige für Sender und Empfänger sowie TV-Menüanpassungen. Für physische Tastaturen gibt es eine Korrektur für die deutsche `<|>`-Taste; optional kann die Menü-Taste als Super-Taste an den entfernten Rechner gesendet werden. Tasten, die das TV-Betriebssystem abfängt, erreichen die App gegebenenfalls nicht. Separate Linux-VA-API-Patches für den Sender sind ebenfalls enthalten.
 
-**Stand:** Hardware-Wiedergabe wurde auf Fire TV und TCL Google TV getestet. Auf dem TCL kann der Codecwechsel während der Sitzung noch auf Software zurückfallen; erneutes Verbinden half im Test. Eine ältere ARM64-Version lief auf dem Motorola Razr 50 Ultra. Die Ergebnisse und Einschränkungen stehen in [ALPHA.md](ALPHA.md). Fertige Alpha-Downloads sind noch nicht öffentlich verfügbar.
+**Stand:** Hardware-Wiedergabe wurde auf Fire TV und TCL Google TV getestet. Auf dem TCL kann der Codecwechsel während der Sitzung noch auf Software zurückfallen; erneutes Verbinden half im Test. Eine ältere ARM64-Version lief auf dem Motorola Razr 50 Ultra. Die Ergebnisse und Einschränkungen stehen in [ALPHA.md](ALPHA.md).
 
 ## Source and licence
 
