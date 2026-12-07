@@ -23,6 +23,8 @@ published with this source snapshot.
   to the remote desktop where the TV OS intercepts the usual Super key. TV
   menu visibility changes are included. Keys intercepted by the TV OS before
   reaching the app cannot be forwarded by this mapping.
+- The separate test app declares an Android TV launcher activity and banner so
+  compatible TV launchers can list it as `RustDesk TV Test`.
 
 ## Observed tests and limits
 

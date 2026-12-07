@@ -93,6 +93,7 @@ android {
             debug.manifest.srcFile 'src/tv4ktest/AndroidManifest.xml'
             debug.java.srcDir 'src/tv4ktest/java'
             debug.assets.srcDir 'src/tv4ktest/assets'
+            debug.res.srcDir 'src/tv4ktest/res'
         }
     }
 
