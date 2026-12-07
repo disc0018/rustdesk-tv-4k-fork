@@ -2,7 +2,7 @@
 
 ## Wozu ist diese Version?
 
-**Ein hardwarebeschleunigter 4K-Remote-Desktop-Client für geeignete TV-Boxen und TV-Sticks: So kann ein Fernseher mit RustDesk als Thin Client für einen entfernten Rechner dienen.**
+**Ein hardwarebeschleunigter 4K-Remote-Desktop-Client für geeignete TV-Boxen und TV-Sticks: So kann ein Fernseher mit RustDesk als Thin Client für einen entfernten Rechner dienen. Der Client macht die vorhandene Hardware-Decodierung von Fire TV 4K und Google TV für RustDesk nutzbar – abhängig von Gerät und unterstütztem Codec.**
 
 Einige Google-TV- und Fire-TV-Geräte können 4K-Videos abspielen, stellen ihre Apps aber nur in Full HD dar. Der normale RustDesk-Client zeichnet den entfernten Bildschirm über diese App-Oberfläche. Auf solchen Geräten kann der Desktop deshalb nicht in echtem 4K angezeigt werden – selbst wenn der entfernte Rechner 4K sendet.
 
