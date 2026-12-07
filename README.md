@@ -1,5 +1,15 @@
 # RustDesk TV 4K — experimental video path
 
+## Wozu ist diese Version?
+
+**RustDesk in 4K auf geeigneten Fernsehern und TV-Sticks nutzen.**
+
+Einige Google-TV- und Fire-TV-Geräte können 4K-Videos abspielen, stellen ihre Apps aber nur in Full HD dar. Der normale RustDesk-Client zeichnet den entfernten Bildschirm über diese App-Oberfläche. Auf solchen Geräten kann der Desktop deshalb nicht in echtem 4K angezeigt werden – selbst wenn der entfernte Rechner 4K sendet.
+
+Unsere experimentelle Version nutzt stattdessen einen eigenen Videoausgang mit Hardware-Decodierung, ähnlich wie Moonlight. So soll die 4K-Fähigkeit geeigneter TV-Geräte auch für den entfernten Desktop nutzbar werden. H.264, H.265 und AV1 werden auf unterstützter Hardware verwendet. **Welche Geräte tatsächlich 4K ausgeben, muss noch einzeln getestet werden.**
+
+Die Version ist eine unabhängige Alpha und kein offizielles RustDesk-Release. Auf TCL Google TV und Fire TV haben wir Hardware-Wiedergabe getestet; beim Codecwechsel auf dem TCL gibt es noch Probleme. Fertige Alpha-Downloads sind noch nicht öffentlich verfügbar.
+
 **An unofficial RustDesk fork for using a remote desktop on Android TV and Fire TV, with an experimental video path designed for high-resolution TV output.**
 
 [Deutsch](#deutsch) · [Technical details and build notes](ALPHA.md) · [Original RustDesk project](https://github.com/rustdesk/rustdesk)
