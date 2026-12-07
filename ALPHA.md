@@ -38,10 +38,10 @@ APKs are available in the [alpha release](https://github.com/disc0018/rustdesk-t
   decoding worked after reconnecting. A live codec switch can fill the
   compressed-frame queue and cause a software fallback; reconnecting has
   restored hardware decoding in testing.
-- Motorola Razr 50 Ultra (ARM64): an earlier debug APK was reported to work
-  with AV1, including a live codec switch. That APK does not contain every change in
-  this source snapshot. A newer ARM64 debug APK has built but has not yet been
-  tested on this device.
+- Motorola Razr 50 Ultra (ARM64): the optimized alpha was reported by the user
+  to run on the device. An earlier debug APK was also reported to work with
+  AV1, including a live codec switch; that earlier build does not contain every
+  change in this source snapshot.
 - An experimental Linux AMD sender was observed encoding AV1 and H.265 through
   VA-API. Other Linux GPU vendors and Windows sender combinations need testing.
 - On the TCL, render callbacks undercount displayed frames. The FPS overlay is
