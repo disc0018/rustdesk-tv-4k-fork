@@ -8,6 +8,8 @@ Einige Google-TV- und Fire-TV-Geräte können 4K-Videos abspielen, stellen ihre 
 
 Unsere experimentelle Version nutzt stattdessen einen eigenen Videoausgang mit Hardware-Decodierung, ähnlich wie Moonlight. So soll die 4K-Fähigkeit geeigneter TV-Geräte auch für den entfernten Desktop nutzbar werden. H.264, H.265 und AV1 werden auf unterstützter Hardware verwendet. **Welche Geräte tatsächlich 4K ausgeben, muss noch einzeln getestet werden.**
 
+Mit einer Bluetooth-Tastatur und einer Maus kann eine geeignete TV-Box so als einfacher Arbeitsplatz für einen entfernten Rechner dienen; die Unterstützung hängt vom jeweiligen Gerät und seiner Android-Version ab.
+
 Die Version ist eine unabhängige Alpha und kein offizielles RustDesk-Release. Auf TCL Google TV und Fire TV haben wir Hardware-Wiedergabe getestet; beim Codecwechsel auf dem TCL gibt es noch Probleme. Fertige Alpha-Downloads sind noch nicht öffentlich verfügbar.
 
 **An unofficial RustDesk fork for using a remote desktop on Android TV and Fire TV, with an experimental video path designed for high-resolution TV output.**
@@ -45,7 +47,7 @@ Unser Fork ergänzt eine experimentelle native Android-Videofläche und nutzt Me
 
 Die Verbindung und Bedienung bleiben RustDesk. Es ist kein Sunshine-/Moonlight-Stream; geändert wird die Darstellung des RustDesk-Videos auf Android. Die bisherige Darstellung bleibt als Rückfallmöglichkeit erhalten.
 
-Zusätzlich enthält der Fork eine experimentelle HW-/SW-Anzeige für Sender und Empfänger, TV-Menüanpassungen und eine Korrektur für die deutsche `<|>`-Taste. Separate Linux-VA-API-Patches für den Sender sind ebenfalls enthalten.
+Zusätzlich enthält der Fork eine experimentelle HW-/SW-Anzeige für Sender und Empfänger sowie TV-Menüanpassungen. Für physische Tastaturen gibt es eine Korrektur für die deutsche `<|>`-Taste; optional kann die Menü-Taste als Super-Taste an den entfernten Rechner gesendet werden. Tasten, die das TV-Betriebssystem abfängt, erreichen die App gegebenenfalls nicht. Separate Linux-VA-API-Patches für den Sender sind ebenfalls enthalten.
 
 **Stand:** Hardware-Wiedergabe wurde auf Fire TV und TCL Google TV getestet. Auf dem TCL kann der Codecwechsel während der Sitzung noch auf Software zurückfallen; erneutes Verbinden half im Test. Eine ältere ARM64-Version lief auf dem Motorola Razr 50 Ultra. Die Ergebnisse und Einschränkungen stehen in [ALPHA.md](ALPHA.md). Fertige Alpha-Downloads sind noch nicht öffentlich verfügbar.
 
