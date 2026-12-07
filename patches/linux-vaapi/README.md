@@ -30,6 +30,8 @@ The FFmpeg 7.1.1 vcpkg port used for the Linux build is included as
 source revision and patches. The vcpkg port files are distributed under their
 included `VCPKG-LICENCE.txt`. The build environment used vcpkg revision
 `9e593bb18ea69cc5095e012465dcd675a822ed0d`, Rust 1.75.0 and Flutter 3.24.5.
+The recorded FFmpeg configuration enabled VA-API and its AV1 and HEVC
+encoders; GPL, nonfree and version-3 options were disabled.
 The Linux runtime bundle includes a compatible libva runtime and uses its
 launcher to find it. These details document what was used, not a fully tested
 clean-room build recipe; other libraries, toolchain configuration and drivers
