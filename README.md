@@ -28,6 +28,8 @@ RustDesk still supplies the remote desktop connection and input. This is not a S
 
 The TV client can connect to an ordinary RustDesk sender; installing our sender changes is not required for the TV video path. The sender still decides how to encode video. Our optional sender-status extension adds the information needed for the TV overlay to distinguish HW/HW, SW/HW and other combinations; with an unmodified sender, its encoder status may be unknown.
 
+On our AMD-based Windows Yoga, H.265 hardware encoding worked with a 4K source in the normal RustDesk sender. Our Windows sender change was made to report the encoder status to the client, not to enable H.265. AV1 hardware encoding on an AMD Windows sender has not been tested.
+
 During testing on our AMD Ryzen AI Max+ 395 Ubuntu system, the normal RustDesk Linux sender did not use the GPU's AV1 hardware encoder even though the hardware supports it. With our separate experimental VA-API patches, that system successfully sent H.265 and AV1 using hardware encoding. We tested 4K source streams with H.264, H.265 and AV1; the 4K tests do not by themselves establish native 4K output on the TV. This is an observation about our configuration, not a claim about every RustDesk version or Linux setup. The patches are optional, are not enabled by default, and do not yet have a fully reproducible portable build. See [the Linux sender patch notes](patches/linux-vaapi/README.md).
 
 ## What is included?
@@ -54,6 +56,8 @@ Unser Fork ergänzt eine experimentelle native Android-Videofläche und nutzt Me
 Die Verbindung und Bedienung bleiben RustDesk. Es ist kein Sunshine-/Moonlight-Stream; geändert wird die Darstellung des RustDesk-Videos auf Android. Die bisherige Darstellung bleibt als Rückfallmöglichkeit erhalten.
 
 **Sender und AMD unter Linux:** Der TV-Client funktioniert grundsätzlich auch mit einem normalen RustDesk-Sender; unsere Senderänderungen sind für den TV-Videopfad nicht erforderlich. Der Sender entscheidet weiterhin über die Codierung. Unsere optionale Erweiterung übermittelt zusätzlich den Encoderstatus für Anzeigen wie `HW/HW` oder `SW/HW`; bei einem unveränderten Sender kann dieser Status unbekannt bleiben.
+
+Auf dem Windows-Yoga mit AMD lief H.265 mit einer 4K-Quelle bereits im normalen RustDesk-Sender mit Hardware-Encoding. Unsere Windows-Anpassung ergänzt die Übermittlung des Encoderstatus für die Anzeige; sie war für H.265 nicht erforderlich. AV1-Hardware-Encoding mit einem AMD-Sender unter Windows haben wir nicht getestet.
 
 Bei unserem AMD Ryzen AI Max+ 395 unter Ubuntu fiel uns auf, dass der normale RustDesk-Linux-Sender den vorhandenen AV1-Hardware-Encoder nicht nutzte, obwohl die GPU AV1-Encoding unterstützt. Mit separaten experimentellen VA-API-Patches konnten wir auf diesem System H.265 und AV1 per Hardware senden. Wir haben H.264, H.265 und AV1 jeweils mit einer 4K-Quelle getestet; das allein belegt noch keine native 4K-Ausgabe am Fernseher. Das ist eine Beobachtung unserer Konfiguration und keine Aussage über jede RustDesk-Version oder jedes Linux-System. Die Patches sind optional und nicht standardmäßig aktiviert; Details stehen in den [Linux-Sender-Hinweisen](patches/linux-vaapi/README.md).
 
