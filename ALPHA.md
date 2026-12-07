@@ -54,7 +54,7 @@ published with this source snapshot.
 
 ## Building and feedback
 
-The upstream [build instructions](README.md) remain the starting point. The
+The preserved upstream [build instructions](README-UPSTREAM.md#build) remain the starting point. The
 test application uses the `tv4ktest` Android source set and the optional
 `tv-bridge-test` feature. The experimental build switches and examples are
 documented in `flutter/android/app/src/tv4ktest/README.md`. Android 32-bit ARM
