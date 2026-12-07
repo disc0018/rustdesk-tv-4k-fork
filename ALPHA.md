@@ -65,6 +65,16 @@ development toolchain and copied into the build, not regenerated during the
 alpha build. Set `TV_ENCODER_STATUS=1` when using `build.py` to compile the
 optional sender-status feature.
 
+The verified Android debug builds used Rust 1.75.0, cargo-ndk 3.1.2, Flutter
+3.24.5/Dart 3.5.4, Android NDK 28.2.13676358, and vcpkg revision
+`9e593bb18`. They used Rust features `flutter,hwcodec,tv-bridge-test,tv-encoder-status`
+and the Flutter flags `TV_SURFACE_TEST`, `TV_SURFACE_HYBRID`,
+`TV_SURFACE_AV1_TEST`, `TV_SURFACE_FAST_TEST`, `TV_MENU_SUPER_TEST` and
+`TV_MENU_FADE_TEST`. The build environment had separate preinstalled vcpkg
+dependencies for ARMv7 and ARM64, and copied each target's native library and
+NDK `libc++_shared.so` into the corresponding Android `jniLibs` directory.
+Do not treat these details alone as a complete clean-room build recipe.
+
 Please report device model, Android and app versions, sender OS and GPU, codec,
 resolution, transport, whether the issue occurs after a fresh connection or a
 live switch, and relevant sanitized logs. Do not include passwords, server
