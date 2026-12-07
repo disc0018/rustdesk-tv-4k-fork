@@ -31,10 +31,10 @@ published with this source snapshot.
 
 ## Observed tests and limits
 
-- Fire TV Stick 4K Max (32-bit ARM): H.264, H.265 and AV1 hardware decoding
+- Fire TV Stick 4K Max (2nd generation, 32-bit ARM): H.264, H.265 and AV1 hardware decoding
   and remote desktop sessions were tested; source resolution and physical
   output resolution must be measured independently.
-- TCL Google TV (32-bit ARM, Realtek decoder): 4K AV1 and H.265 hardware
+- TCL 43T7B Google TV (32-bit ARM, Realtek decoder): 4K AV1 and H.265 hardware
   decoding worked after reconnecting. A live codec switch can fill the
   compressed-frame queue and cause a software fallback; reconnecting has
   restored hardware decoding in testing.

@@ -10,7 +10,9 @@ Unsere experimentelle Version nutzt stattdessen einen eigenen Videoausgang mit H
 
 Mit einer Bluetooth-Tastatur und einer Maus kann eine geeignete TV-Box so als einfacher Arbeitsplatz für einen entfernten Rechner dienen; die Unterstützung hängt vom jeweiligen Gerät und seiner Android-Version ab.
 
-Die Version ist eine unabhängige Alpha und kein offizielles RustDesk-Release. Auf TCL Google TV und Fire TV haben wir Hardware-Wiedergabe getestet; beim Codecwechsel auf dem TCL gibt es noch Probleme. Fertige Alpha-Downloads sind noch nicht öffentlich verfügbar.
+**Getestete AV1-Hardware-Decodierung:** Amazon Fire TV Stick 4K Max (2. Generation) und TCL 43T7B mit Google TV. Bei beiden Geräten wurde ein RustDesk-AV1-Stream über den Hardware-Decoder wiedergegeben. Der Codecwechsel während einer laufenden Sitzung bereitet auf dem TCL noch Probleme; eine native 4K-Ausgabe am Bildschirm ist separat zu prüfen.
+
+Die Version ist eine unabhängige Alpha und kein offizielles RustDesk-Release. Fertige Alpha-Downloads sind noch nicht öffentlich verfügbar.
 
 **An unofficial RustDesk fork for using a remote desktop on Android TV and Fire TV, with an experimental video path designed for high-resolution TV output.**
 
@@ -41,7 +43,7 @@ During testing on our AMD Ryzen AI Max+ 395 Ubuntu system, the normal RustDesk L
 
 ## Alpha status
 
-A Fire TV Stick 4K Max and a TCL Google TV have displayed remote video using hardware decoding. An optimized 32-bit test build is running on the TCL. An earlier ARM64 build was also tested on a Motorola Razr 50 Ultra. Devices, codecs and resolutions still need broader testing; physical 4K output on every tested TV has not been established.
+An Amazon Fire TV Stick 4K Max (2nd generation) and a TCL 43T7B Google TV have displayed RustDesk AV1 video using hardware decoding. An optimized 32-bit test build is running on the TCL. An earlier ARM64 build was also tested on a Motorola Razr 50 Ultra. Devices, codecs and resolutions still need broader testing; physical 4K output on every tested TV has not been established.
 
 On the TCL, switching codecs during a session can overflow the video queue and cause a software fallback. Reconnecting restored hardware decoding in our tests. The FPS display can also undercount on this device. These are experimental builds, not an official RustDesk release. No alpha binaries are publicly released yet; upstream RustDesk downloads do not contain these changes. See [ALPHA.md](ALPHA.md) for precise test results, limitations and build information.
 
