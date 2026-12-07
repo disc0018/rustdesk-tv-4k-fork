@@ -17,6 +17,11 @@ Rust 1.75, Flutter 3.24.5, vcpkg revision
 specified in the workflow; external releases and toolchains can change, so
 this is not a guarantee of byte-for-byte reproducibility.
 
+The recorded vcpkg build log identifies FFmpeg 7.1.1 with the `amf`, `nvcodec`
+and `qsv` features; its configure options include `--enable-gpl` and do not
+include `--enable-nonfree`. The sender package includes FFmpeg licence texts
+and dependency notices; the complete third-party licence review remains open.
+
 The exact Windows alpha was installed on the test laptop and a TV client
 connected to it. Hardware/software status is sent with video frames and may
 remain unknown until frames arrive. It has not been tested across Intel GPUs
