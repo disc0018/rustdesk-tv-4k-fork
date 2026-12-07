@@ -38,8 +38,8 @@ published with this source snapshot.
   decoding worked after reconnecting. A live codec switch can fill the
   compressed-frame queue and cause a software fallback; reconnecting has
   restored hardware decoding in testing.
-- Motorola Razr 50 Ultra (ARM64): an earlier debug APK was reported to work,
-  including a live codec switch. That APK does not contain every change in
+- Motorola Razr 50 Ultra (ARM64): an earlier debug APK was reported to work
+  with AV1, including a live codec switch. That APK does not contain every change in
   this source snapshot. A newer ARM64 debug APK has built but has not yet been
   tested on this device.
 - An experimental Linux AMD sender was observed encoding AV1 and H.265 through
