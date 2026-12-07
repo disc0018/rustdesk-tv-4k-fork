@@ -14,7 +14,7 @@ Mit einer Bluetooth-Tastatur und einer Maus kann eine geeignete TV-Box so als ei
 
 Die **64-Bit-ARM-Version** wurde außerdem auf einem Motorola Razr 50 Ultra mit AV1 getestet. Dabei kam eine frühere Testversion zum Einsatz; die neueste ARM64-Alpha ist auf diesem Gerät noch nicht erneut geprüft.
 
-Die Version ist eine unabhängige Alpha und kein offizielles RustDesk-Release. Die Android-Testversionen und ein experimenteller Linux-Sender stehen bei den [Alpha-Downloads](https://github.com/disc0018/rustdesk-tv-4k-alpha/releases/tag/v0.1.0-alpha.2) bereit.
+Die Version ist eine unabhängige Alpha und kein offizielles RustDesk-Release. Die Android-Testversionen sowie experimentelle Linux- und Windows-Sender stehen bei den [Alpha-Downloads](https://github.com/disc0018/rustdesk-tv-4k-alpha/releases/tag/v0.1.0-alpha.2) bereit.
 
 **An unofficial RustDesk fork for using a remote desktop on Android TV and Fire TV, with an experimental video path designed for high-resolution TV output.**
 
