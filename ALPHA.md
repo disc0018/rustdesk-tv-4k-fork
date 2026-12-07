@@ -3,7 +3,7 @@
 This is an experimental source alpha based on RustDesk 1.5.3. It explores a
 hardware-decoded Android video surface for remote desktops. It is not an
 official RustDesk release or a production-ready build. Experimental Android
-APKs are available in the [alpha release](https://github.com/disc0018/rustdesk-tv-4k-alpha/releases/tag/v0.1.0-alpha.2).
+APKs are available in the [alpha release](https://github.com/disc0018/rustdesk-tv-4k-fork/releases/tag/v0.1.0-alpha.1).
 
 ## Scope
 
