@@ -2,7 +2,7 @@
 
 ## Wozu ist diese Version?
 
-**RustDesk in 4K auf geeigneten Fernsehern und TV-Sticks nutzen.**
+**Ein hardwarebeschleunigter 4K-Remote-Desktop-Client für geeignete TV-Boxen und TV-Sticks: So kann ein Fernseher mit RustDesk als Thin Client für einen entfernten Rechner dienen.**
 
 Einige Google-TV- und Fire-TV-Geräte können 4K-Videos abspielen, stellen ihre Apps aber nur in Full HD dar. Der normale RustDesk-Client zeichnet den entfernten Bildschirm über diese App-Oberfläche. Auf solchen Geräten kann der Desktop deshalb nicht in echtem 4K angezeigt werden – selbst wenn der entfernte Rechner 4K sendet.
 
