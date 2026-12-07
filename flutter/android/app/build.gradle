@@ -94,6 +94,10 @@ android {
             debug.java.srcDir 'src/tv4ktest/java'
             debug.assets.srcDir 'src/tv4ktest/assets'
             debug.res.srcDir 'src/tv4ktest/res'
+            release.manifest.srcFile 'src/tv4ktest/AndroidManifest.xml'
+            release.java.srcDir 'src/tv4ktest/java'
+            release.assets.srcDir 'src/tv4ktest/assets'
+            release.res.srcDir 'src/tv4ktest/res'
         }
     }
 
@@ -130,7 +134,12 @@ android {
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig signingConfigs.release
+            if (project.hasProperty('tv4kTest')) {
+                applicationIdSuffix '.tv4ktest'
+                signingConfig signingConfigs.debug
+            } else {
+                signingConfig signingConfigs.release
+            }
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules'
         }
     }

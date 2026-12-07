@@ -5,3 +5,12 @@
 
 # Keep rustls-platform-verifier classes for JNI
 -keep, includedescriptorclasses class org.rustls.platformverifier.** { *; }
+
+# Called by name from Rust through JNI. R8 cannot see these calls and would
+# otherwise remove the methods in optimized Android builds.
+-keepclassmembers class com.carriez.flutter_hbb.TvSurfaceBridge {
+    public void onEncodedFrame(int, byte[], boolean, long);
+    public void onBridgeError();
+    public void onQueueOverflow();
+    public void onUnsupportedFrame();
+}

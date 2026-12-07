@@ -1,4 +1,4 @@
-# Android TV debug-only probe
+# Android TV test application and probe
 
 With `ORG_GRADLE_PROJECT_tv4kTest=true`, this source set creates a separately
 named debug package. `TvSurfaceProbeActivity` decodes local synthetic 1080p
@@ -15,6 +15,13 @@ The two MP4 fixtures are synthetic FFmpeg `testsrc2` output (1920x1080,
 -pix_fmt yuv420p -tag:v hvc1`; for AV1 use `-c:v libaom-av1 -cpu-used 8
 -row-mt 1 -threads 4 -lag-in-frames 0 -g 5 -pix_fmt yuv420p`. Write outputs
 to the corresponding files in `assets/`.
+
+The test source set can also be used for an optimized test APK when
+`ORG_GRADLE_PROJECT_tv4kTest=true` is set. Both test variants use the separate
+`.tv4ktest` application ID and the local Android debug signing key. The
+optimized variant is not debuggable, but it is still an experimental alpha,
+not an official signed release. JNI callback methods must remain available by
+name after R8 shrinking; see `proguard-rules`.
 
 The experimental session mirror is a separate build-time opt-in:
 `--dart-define=TV_SURFACE_TEST=true`. Its fast path can pause redundant

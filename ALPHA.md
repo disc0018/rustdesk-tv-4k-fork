@@ -25,6 +25,9 @@ published with this source snapshot.
   reaching the app cannot be forwarded by this mapping.
 - The separate test app declares an Android TV launcher activity and banner so
   compatible TV launchers can list it as `RustDesk TV Test`.
+- The separate test app can be built in optimized mode using the test build
+  property. This variant uses a local debug signing key and is experimental;
+  it is not an official release. JNI callback names are retained through R8.
 
 ## Observed tests and limits
 
@@ -74,6 +77,9 @@ and the Flutter flags `TV_SURFACE_TEST`, `TV_SURFACE_HYBRID`,
 dependencies for ARMv7 and ARM64, and copied each target's native library and
 NDK `libc++_shared.so` into the corresponding Android `jniLibs` directory.
 Do not treat these details alone as a complete clean-room build recipe.
+An optimized ARMv7 test build using the same native libraries was also tested
+on the TCL: a MediaCodec-rendered remote image was observed and the software
+decoder paused. Memory figures depend on workload and runtime state.
 
 Please report device model, Android and app versions, sender OS and GPU, codec,
 resolution, transport, whether the issue occurs after a fresh connection or a

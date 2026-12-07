@@ -85,11 +85,11 @@ class MainActivity : FlutterActivity() {
     private val audioRecordHandle = AudioRecordHandle(this, { false }, { isAudioStart })
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
-        if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 && packageName.endsWith(".tv4ktest")) {
+        if (packageName.endsWith(".tv4ktest")) {
             TvIsoKeyboardMapping.install(KeyboardMap.scanCodeToPhysical)
         }
         super.configureFlutterEngine(flutterEngine)
-        if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 && packageName.endsWith(".tv4ktest")) {
+        if (packageName.endsWith(".tv4ktest")) {
             tvRemoteMenuChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rustdesk_tv_remote_menu").also { channel ->
                 channel.setMethodCallHandler { call, result ->
                     if (call.method == "setEnabled") {
