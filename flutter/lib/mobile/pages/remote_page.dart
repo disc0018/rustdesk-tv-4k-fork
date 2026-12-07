@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show PlatformViewHitTestBehavior;
 import 'package:flutter/services.dart';
 import 'package:flutter_hbb/common/shared_state.dart';
 import 'package:flutter_hbb/common/widgets/toolbar.dart';
@@ -8,6 +9,8 @@ import 'package:flutter_hbb/consts.dart';
 import 'package:flutter_hbb/mobile/widgets/floating_mouse.dart';
 import 'package:flutter_hbb/mobile/widgets/floating_mouse_widgets.dart';
 import 'package:flutter_hbb/mobile/widgets/gesture_help.dart';
+import 'package:flutter_hbb/mobile/widgets/tv_surface_events.dart';
+import 'package:flutter_hbb/mobile/widgets/tv_menu_visibility.dart';
 import 'package:flutter_hbb/models/chat_model.dart';
 import 'package:flutter_keyboard_visibility/flutter_keyboard_visibility.dart';
 import 'package:flutter_svg/svg.dart';
@@ -89,11 +92,20 @@ class RemotePage extends StatefulWidget {
 
 class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   Timer? _timer;
+  Timer? _tvMenuTimer;
+  static const _tvRemoteMenuChannel = MethodChannel('rustdesk_tv_remote_menu');
+  bool _tvMenuVisible = true;
+  bool get _tvMenuFadeEnabled => isAndroid && const bool.fromEnvironment('TV_MENU_FADE_TEST');
   bool _showBar = !isWebDesktop;
   bool _showGestureHelp = false;
   String _value = '';
   Orientation? _currentOrientation;
   final _uniqueKey = UniqueKey();
+  // Keep the experimental video subtree alive when reactive input/focus
+  // wrappers change during an existing session.
+  final _tvOverlayKey = GlobalKey<OverlayState>();
+  final _tvSurfaceKey = GlobalKey();
+  final _tvRendererStatus = ValueNotifier<String>("...");
   Timer? _iosKeyboardWorkaroundTimer;
 
   final _blockableOverlayState = BlockableOverlayState();
@@ -122,6 +134,16 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    _wakeTvMenu();
+    if (_tvMenuFadeEnabled) {
+      _tvRemoteMenuChannel.setMethodCallHandler((call) async {
+        if (call.method == 'toggle' && mounted && _physicalFocusNode.hasPrimaryFocus &&
+            gFFI.ffiModel.pi.isSet.isTrue) {
+          setState(() => _showBar = !_showBar);
+          _wakeTvMenu();
+        }
+      });
+    }
     gFFI.ffiModel.updateEventListener(sessionId, widget.id);
     gFFI.start(
       widget.id,
@@ -186,6 +208,11 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
 
   @override
   Future<void> dispose() async {
+    _tvMenuTimer?.cancel();
+    if (_tvMenuFadeEnabled) {
+      unawaited(_tvRemoteMenuChannel.invokeMethod('setEnabled', false));
+      _tvRemoteMenuChannel.setMethodCallHandler(null);
+    }
     HardwareKeyboard.instance.removeHandler(_handleLocalKeyEvent);
     WidgetsBinding.instance.removeObserver(this);
     // Close the session up-front. `gFFI.close()` below only calls `sessionClose`
@@ -488,6 +515,26 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
           ? getBottomAppBar()
           : Offstage());
 
+  void _wakeTvMenu() {
+    if (!_tvMenuFadeEnabled) return;
+    if (!_tvMenuVisible && mounted) setState(() => _tvMenuVisible = true);
+    _tvMenuTimer?.cancel();
+    _tvMenuTimer = Timer(const Duration(seconds: 5), () {
+      if (mounted && !_showBar && !_showEdit && !_showGestureHelp) {
+        setState(() => _tvMenuVisible = false);
+      }
+    });
+  }
+
+  void _wakeTvMenuAtPointer(PointerEvent event) {
+    if (!_tvMenuFadeEnabled) return;
+    // Both touch and mouse reveal controls only at the lower screen edge.
+    // Listener observes events without consuming the remote input.
+    if (tvMenuPointerAtBottom(event.position.dy, MediaQuery.of(context).size.height)) {
+      _wakeTvMenu();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final keyboardIsVisible =
@@ -499,14 +546,22 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
         clientClose(sessionId, gFFI);
         return false;
       },
-      child: Scaffold(
+      child: Listener(
+        onPointerHover: _wakeTvMenuAtPointer,
+        onPointerDown: _wakeTvMenuAtPointer,
+        child: Scaffold(
           // workaround for https://github.com/rustdesk/rustdesk/issues/3131
           floatingActionButtonLocation: keyboardIsVisible
               ? FABLocation(FloatingActionButtonLocation.endFloat, 0, -35)
               : null,
           floatingActionButton: !showActionButton
               ? null
-              : FloatingActionButton(
+              : AnimatedOpacity(
+                  opacity: !_tvMenuFadeEnabled || _tvMenuVisible || keyboardIsVisible || _showGestureHelp ? 1 : 0,
+                  duration: const Duration(milliseconds: 300),
+                  child: IgnorePointer(
+                    ignoring: _tvMenuFadeEnabled && !_tvMenuVisible && !keyboardIsVisible && !_showGestureHelp,
+                    child: FloatingActionButton(
                   mini: !keyboardIsVisible,
                   child: Icon(
                     (keyboardIsVisible || _showGestureHelp)
@@ -528,7 +583,7 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                         _showBar = !_showBar;
                       }
                     });
-                  }),
+                  }))),
           bottomNavigationBar: Obx(() => Stack(
                 alignment: Alignment.bottomCenter,
                 children: [
@@ -547,6 +602,8 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
               )),
           body: Obx(
             () => getRawPointerAndKeyBody(Overlay(
+              key: isAndroid && const bool.fromEnvironment('TV_SURFACE_TEST')
+                  ? _tvOverlayKey : null,
               initialEntries: [
                 OverlayEntry(builder: (context) {
                   return Container(
@@ -579,12 +636,15 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
                 })
               ],
             )),
-          )),
+          ))),
     );
   }
 
-  bool _handleLocalKeyEvent(KeyEvent event) => handleMobileLocalKeyEvent(event,
-      remoteFocused: _physicalFocusNode.hasPrimaryFocus, inputModel: inputModel);
+  bool _handleLocalKeyEvent(KeyEvent event) {
+    if (event is KeyDownEvent && _physicalFocusNode.hasPrimaryFocus) _wakeTvMenu();
+    return handleMobileLocalKeyEvent(event,
+        remoteFocused: _physicalFocusNode.hasPrimaryFocus, inputModel: inputModel);
+  }
 
   Widget getRawPointerAndKeyBody(Widget child) {
     final ffiModel = Provider.of<FfiModel>(context);
@@ -596,6 +656,12 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
       child: gFFI.ffiModel.pi.isSet.isTrue
           ? RawKeyFocusScope(
               focusNode: _physicalFocusNode,
+              onFocusChange: (focused) {
+                if (!focused) inputModel.releaseTvMenuSuper();
+                if (_tvMenuFadeEnabled) {
+                  unawaited(_tvRemoteMenuChannel.invokeMethod('setEnabled', focused));
+                }
+              },
               inputModel: inputModel,
               child: child)
           : child,
@@ -711,11 +777,18 @@ class _RemotePageState extends State<RemotePage> with WidgetsBindingObserver {
         color: MyTheme.canvasColor,
         child: Stack(children: () {
           final paints = [
-            ImagePaint(ffiModel: gFFI.ffiModel),
+            if (isAndroid && const bool.fromEnvironment('TV_SURFACE_TEST'))
+              TvSurfaceExperimental(key: _tvSurfaceKey, sessionId: sessionId, rendererStatus: _tvRendererStatus)
+            else
+              ImagePaint(ffiModel: gFFI.ffiModel),
             Positioned(
               top: 10,
               right: 10,
-              child: QualityMonitor(gFFI.qualityMonitorModel),
+              child: isAndroid && const bool.fromEnvironment('TV_SURFACE_TEST')
+                  ? ValueListenableBuilder<String>(
+                      valueListenable: _tvRendererStatus,
+                      builder: (_, status, __) => QualityMonitor(gFFI.qualityMonitorModel, rendererStatus: status))
+                  : QualityMonitor(gFFI.qualityMonitorModel),
             ),
             Obx(() {
               final chatKeyboardRequested =
@@ -1201,6 +1274,220 @@ class _KeyHelpToolsState extends State<KeyHelpTools> {
               (_fn ? fn : []) +
               (_more ? more : []),
         ));
+  }
+}
+
+class TvSurfaceExperimental extends StatefulWidget {
+  const TvSurfaceExperimental({super.key, required this.sessionId, required this.rendererStatus});
+  final SessionID sessionId;
+  final ValueNotifier<String> rendererStatus;
+  @override
+  State<TvSurfaceExperimental> createState() => _TvSurfaceExperimentalState();
+}
+
+class _TvSurfaceExperimentalState extends State<TvSurfaceExperimental> with WidgetsBindingObserver {
+  static const _channel = MethodChannel('rustdesk_tv_surface');
+  static final _instances = <_TvSurfaceExperimentalState>{};
+  bool _presented = false;
+  bool _failed = false;
+  int? _viewId;
+  int? _display;
+  String? _identity;
+  String? _failureReason;
+  bool _appResumed = true;
+  int _backgroundEpoch = 0;
+  int _retriedEpoch = 0;
+  int _surfaceGeneration = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _appResumed = WidgetsBinding.instance.lifecycleState == null ||
+        WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+    WidgetsBinding.instance.addObserver(this);
+    debugPrint('TV surface handler init');
+    _instances.add(this);
+    _channel.setMethodCallHandler((call) async {
+      final args = call.arguments;
+      if (args is! Map) return;
+      final states = _instances.where((state) => state.mounted).toList();
+      final targets = states.map((state) => TvSurfaceEventTarget(
+          state.widget.sessionId.toString(), state._display, state._viewId)).toList();
+      final index = tvSurfaceEventTargetIndex(targets, call.method, args);
+      if (index == null) return;
+      await states[index]._handleSurfaceEvent(call.method, args);
+    });
+  }
+
+  Future<void> _handleSurfaceEvent(String method, Map args) async {
+    if (!mounted || (_failed && method != 'failed')) return;
+    if (_viewId == null && method == 'ready') _viewId = args['viewId'] as int;
+    final display = _display;
+    if (display == null) return;
+    if (method == 'ready') {
+      if (const bool.fromEnvironment('TV_SURFACE_AV1_TEST')) {
+        await bind.sessionChangePreferCodec(sessionId: widget.sessionId);
+      }
+      if (mounted && _display == display) {
+        await bind.sessionRefresh(sessionId: widget.sessionId, display: display);
+        // A recovery test with a static desktop produced one output but no
+        // presentation callback. Request at most two more
+        // keyframes while this recovery view is still waiting for its first
+        // rendered callback; timeout still falls back to software.
+        if (_surfaceGeneration > 0) {
+          final view = _viewId;
+          final generation = _surfaceGeneration;
+          for (final delay in const [Duration(seconds: 2), Duration(seconds: 5)]) {
+            Future.delayed(delay, () async {
+              if (!mounted || !_appResumed || _failed || _presented ||
+                  _viewId != view || _display != display ||
+                  _surfaceGeneration != generation) return;
+              debugPrint('TV surface recovery refresh');
+              await bind.sessionRefresh(sessionId: widget.sessionId, display: display);
+            });
+          }
+        }
+      }
+    } else if (method == 'switching') {
+      widget.rendererStatus.value = '...';
+      // Do not cover the previously visible Surface during decoder replacement.
+      // The new decoder still must present a frame before it is authoritative.
+      setState(() => _presented = tvSurfaceVisibleAfterEvent(_presented, method));
+    } else if (method == 'provisional') {
+      // TCL-only diagnostic: uncover the surface while retaining software
+      // decoding and waiting for an actual MediaCodec render callback.
+      widget.rendererStatus.value = '...';
+      setState(() => _presented = tvSurfaceVisibleAfterEvent(_presented, method));
+      await bind.sessionRefresh(sessionId: widget.sessionId, display: display);
+    } else if (method == 'presented') {
+      widget.rendererStatus.value = tvRendererPresentedStatus(args['decoderKind']);
+      setState(() => _presented = tvSurfaceVisibleAfterEvent(_presented, method));
+    } else if (method == 'failed') {
+      widget.rendererStatus.value = 'SW';
+      setState(() { _failed = true; _failureReason = args['reason'] as String?; _presented = tvSurfaceVisibleAfterEvent(_presented, method); });
+      if (const bool.fromEnvironment('TV_SURFACE_AV1_TEST')) {
+        await bind.sessionChangePreferCodec(sessionId: widget.sessionId);
+      }
+      if (mounted && _display == display && const bool.fromEnvironment('TV_SURFACE_FAST_TEST')) {
+        await bind.sessionRefresh(sessionId: widget.sessionId, display: display);
+      }
+      _retryLifecycleLoss();
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    final resumed = state == AppLifecycleState.resumed;
+    if (_appResumed && !resumed) _backgroundEpoch++;
+    _appResumed = resumed;
+    if (resumed) _retryLifecycleLoss();
+  }
+
+  void _retryLifecycleLoss() {
+    if (!mounted || !tvSurfaceShouldRetryAfterResume(
+        resumed: _appResumed, failed: _failed, reason: _failureReason,
+        backgroundEpoch: _backgroundEpoch, retriedEpoch: _retriedEpoch)) return;
+    _retriedEpoch = _backgroundEpoch;
+    setState(() {
+      _failed = false;
+      _failureReason = null;
+      _presented = false;
+      _viewId = null;
+      _surfaceGeneration++;
+      widget.rendererStatus.value = '...';
+    });
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    debugPrint('TV surface handler dispose');
+    _instances.remove(this);
+    if (_instances.isEmpty) {
+      _channel.setMethodCallHandler(null);
+    }
+    super.dispose();
+  }
+
+  void _scheduleStatus(String status, String? identity) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _identity == identity && !_presented && !_failed) {
+        widget.rendererStatus.value = status;
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final ffiModel = Provider.of<FfiModel>(context);
+    final image = Provider.of<ImageModel>(context).image;
+    final canvas = Provider.of<CanvasModel>(context);
+    final display = ffiModel.pi.currentDisplay;
+    _display = display;
+    final rect = ffiModel.pi.getDisplayRect(display);
+    final fallback = ImagePaint(ffiModel: ffiModel);
+    if (image == null || rect == null || display == kAllDisplayValue ||
+        rect.width <= 0 || rect.height <= 0) {
+      _scheduleStatus('SW', null);
+      _identity = null;
+      _viewId = null;
+      _presented = false;
+      _failed = false;
+      return fallback;
+    }
+    final identity = '${widget.sessionId}/$display/${rect.width}/${rect.height}';
+    if (_identity != identity) {
+      _identity = identity; _viewId = null; _presented = false; _failed = false;
+      _scheduleStatus('...', identity);
+    }
+    if (_failed) return fallback;
+    var scale = canvas.scale;
+    if (ffiModel.isPeerLinux) {
+      final displays = ffiModel.pi.getCurDisplays();
+      if (displays.isNotEmpty) scale /= displays[0].scale;
+    }
+    if (!scale.isFinite || scale <= 0) {
+      _scheduleStatus('SW', identity);
+      return fallback;
+    }
+    const probeLayer = bool.fromEnvironment('TV_SURFACE_PROBE_LAYER');
+    const hybridProbe = bool.fromEnvironment('TV_SURFACE_HYBRID');
+    final params = {'session': widget.sessionId.toString(), 'display': display,
+      'width': rect.width.toInt(), 'height': rect.height.toInt(),
+      'peer': gFFI.id,
+      'fastTest': const bool.fromEnvironment('TV_SURFACE_FAST_TEST'),
+      'av1Test': const bool.fromEnvironment('TV_SURFACE_AV1_TEST')};
+    return Stack(clipBehavior: Clip.hardEdge, children: [
+      if (probeLayer && !_presented) fallback,
+      Positioned(
+        left: canvas.x, top: canvas.y + canvas.getAdjustY(),
+        width: rect.width * scale, height: rect.height * scale,
+        child: IgnorePointer(child: hybridProbe ? PlatformViewLink(
+          key: ValueKey('$identity/$_surfaceGeneration'), viewType: 'rustdesk_tv_surface',
+          surfaceFactory: (context, controller) => AndroidViewSurface(
+            controller: controller as AndroidViewController,
+            gestureRecognizers: const {},
+            hitTestBehavior: PlatformViewHitTestBehavior.transparent,
+          ),
+          onCreatePlatformView: (paramsView) {
+            _viewId = paramsView.id;
+            return PlatformViewsService.initSurfaceAndroidView(
+              id: paramsView.id, viewType: 'rustdesk_tv_surface',
+              layoutDirection: TextDirection.ltr,
+              creationParamsCodec: const StandardMessageCodec(),
+              creationParams: params,
+            )..addOnPlatformViewCreatedListener(paramsView.onPlatformViewCreated)..create();
+          },
+        ) : AndroidView(
+          key: ValueKey('$identity/$_surfaceGeneration'), viewType: 'rustdesk_tv_surface',
+          hitTestBehavior: PlatformViewHitTestBehavior.transparent,
+          creationParamsCodec: const StandardMessageCodec(),
+          creationParams: params,
+          onPlatformViewCreated: (id) { _viewId = id; },
+        )),
+      ),
+      if (!probeLayer && !_presented) fallback,
+    ]);
   }
 }
 

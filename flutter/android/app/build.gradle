@@ -89,6 +89,11 @@ android {
 
         main.proto.srcDirs += '../../../libs/base/protos'
         main.proto.includes += "message.proto"
+        if (project.hasProperty('tv4kTest')) {
+            debug.manifest.srcFile 'src/tv4ktest/AndroidManifest.xml'
+            debug.java.srcDir 'src/tv4ktest/java'
+            debug.assets.srcDir 'src/tv4ktest/assets'
+        }
     }
 
     compileOptions {
@@ -116,6 +121,11 @@ android {
     }
 
     buildTypes {
+        debug {
+            if (project.hasProperty('tv4kTest')) {
+                applicationIdSuffix '.tv4ktest'
+            }
+        }
         release {
             // TODO: Add your own signing config for the release build.
             // Signing with the debug keys for now, so `flutter run --release` works.

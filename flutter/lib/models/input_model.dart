@@ -844,8 +844,17 @@ class InputModel {
   }
 
   KeyEventResult handleKeyEvent(KeyEvent e) {
+    if (isAndroid && const bool.fromEnvironment('TV_META_KEY_PROBE') &&
+        (e.physicalKey == PhysicalKeyboardKey.metaLeft ||
+            e.physicalKey == PhysicalKeyboardKey.metaRight)) {
+      debugPrint('RustDeskTvKeyProbe flutter ${e.runtimeType} '
+          'physical=${e.physicalKey.usbHidUsage}');
+    }
     if (_localFlutterShortcuts.tryDispatch(e)) return KeyEventResult.handled;
     if (isViewOnly) {
+      if (e is KeyUpEvent && e.physicalKey == PhysicalKeyboardKey.contextMenu) {
+        releaseTvMenuSuper();
+      }
       if (isWeb && !isInputSourceFlutter) return KeyEventResult.ignored;
       _tryDispatchFlutterShortcut(e, releaseModifiers: false);
       return KeyEventResult.handled;
@@ -877,6 +886,23 @@ class InputModel {
       altPressed: alt,
       commandPressed: command,
     )) {
+      return KeyEventResult.handled;
+    }
+
+    // On the isolated Fire TV build, the physical Menu key replaces the
+    // Meta key intercepted by the OS. Only the focused remote input path is
+    // affected; local text fields retain their normal Menu handling.
+    if (isAndroid && const bool.fromEnvironment('TV_MENU_SUPER_TEST') &&
+        e.physicalKey == PhysicalKeyboardKey.contextMenu &&
+        peerPlatform != kPeerPlatformAndroid) {
+      if (e is KeyDownEvent && !_tvMenuSuperDown && keyboardPerm) {
+        _tvMenuSuperDown = true;
+        newKeyboardMode('', PhysicalKeyboardKey.metaLeft.usbHidUsage & 0xFFFF,
+            true, false);
+      } else if (e is KeyUpEvent) {
+        releaseTvMenuSuper();
+      }
+      // Repeated modifier downs are intentionally ignored.
       return KeyEventResult.handled;
     }
 
@@ -1235,6 +1261,15 @@ class InputModel {
       }
     }
     return null;
+  }
+
+  bool _tvMenuSuperDown = false;
+
+  void releaseTvMenuSuper() {
+    if (!_tvMenuSuperDown) return;
+    _tvMenuSuperDown = false;
+    newKeyboardMode('', PhysicalKeyboardKey.metaLeft.usbHidUsage & 0xFFFF,
+        false, false);
   }
 
   /// Send Key Event

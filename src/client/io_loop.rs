@@ -71,6 +71,17 @@ use std::{
     },
 };
 
+#[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+pub(super) fn android_video_diagnostic(message: &str) {
+    #[link(name = "log")]
+    extern "C" {
+        fn __android_log_write(priority: i32, tag: *const std::ffi::c_char, message: *const std::ffi::c_char) -> i32;
+    }
+    if let Ok(message) = std::ffi::CString::new(message) {
+        unsafe { __android_log_write(4, b"RustDeskTvProbe\0".as_ptr().cast(), message.as_ptr()); }
+    }
+}
+
 pub struct Remote<T: InvokeUiSession> {
     handler: Session<T>,
     audio_sender: MediaSender,
@@ -94,7 +105,20 @@ pub struct Remote<T: InvokeUiSession> {
     #[cfg(any(target_os = "windows", feature = "unix-file-copy-paste"))]
     client_conn_id: i32, // used for file clipboard
     data_count: Arc<AtomicUsize>,
+    #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+    diag_video_messages: usize,
+    #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+    diag_video_frames: usize,
+    #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+    diag_video_bytes: usize,
+    #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+    diag_queue_drops: usize,
+    #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+    diag_elapsed_ms: u128,
+    #[cfg(all(target_os = "android", feature = "flutter", feature = "tv-bridge-test"))]
+    fast_surface_was_active: bool,
     video_format: CodecFormat,
+    tv_encoder_kind: HashMap<usize, u32>,
     elevation_requested: bool,
     peer_info: ParsedPeerInfo,
     video_threads: HashMap<usize, VideoThread>,
@@ -146,7 +170,20 @@ impl<T: InvokeUiSession> Remote<T> {
             #[cfg(any(target_os = "windows", feature = "unix-file-copy-paste"))]
             client_conn_id: 0,
             data_count: Arc::new(AtomicUsize::new(0)),
+            #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+            diag_video_messages: 0,
+            #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+            diag_video_frames: 0,
+            #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+            diag_video_bytes: 0,
+            #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+            diag_queue_drops: 0,
+            #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+            diag_elapsed_ms: 0,
+            #[cfg(all(target_os = "android", feature = "flutter", feature = "tv-bridge-test"))]
+            fast_surface_was_active: false,
             video_format: CodecFormat::Unknown,
+            tv_encoder_kind: HashMap::new(),
             stop_voice_call_sender: None,
             voice_call_request_timestamp: None,
             elevation_requested: false,
@@ -391,14 +428,45 @@ impl<T: InvokeUiSession> Remote<T> {
                                 continue;
                             }
                             fps_instant = Instant::now();
+                            #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+                            {
+                                self.diag_elapsed_ms += elapsed;
+                                if self.diag_elapsed_ms >= 5000 {
+                                    let decode_fps = self.video_threads.values()
+                                        .filter_map(|v| *v.decode_fps.read().unwrap())
+                                        .min().unwrap_or(0);
+                                    let queue_len = self.video_threads.values()
+                                        .map(|v| v.video_queue.read().unwrap().len())
+                                        .max().unwrap_or(0);
+                                    android_video_diagnostic(&format!(
+                                        "network_interval_ms={} video_messages={} encoded_frames={} video_message_bytes={} queue_drops={} software_decode_fps={} requested_auto_fps={} queue_len={}",
+                                        self.diag_elapsed_ms, self.diag_video_messages, self.diag_video_frames,
+                                        self.diag_video_bytes, self.diag_queue_drops, decode_fps,
+                                        self.last_auto_fps.unwrap_or(0), queue_len));
+                                    self.diag_elapsed_ms = 0;
+                                    self.diag_video_messages = 0;
+                                    self.diag_video_frames = 0;
+                                    self.diag_video_bytes = 0;
+                                    self.diag_queue_drops = 0;
+                                }
+                            }
                             let mut speed = self.data_count.swap(0, Ordering::Relaxed);
                             speed = speed * 1000 / elapsed as usize;
                             let speed = format!("{:.2}kB/s", speed as f32 / 1024 as f32);
 
-                            let fps = self.video_threads.iter().map(|(k, v)| {
+                            #[allow(unused_mut)]
+                            let mut fps = self.video_threads.iter().map(|(k, v)| {
                                 // Correcting the inaccuracy of status_timer
                                 (k.clone(), (*v.frame_count.read().unwrap() as i32) * 1000 / elapsed as i32)
                             }).collect::<HashMap<usize, i32>>();
+                            #[cfg(all(target_os = "android", feature = "flutter", feature = "tv-bridge-test"))]
+                            if self.video_threads.len() == 1 && !self.handler.lc.read().unwrap().record_state {
+                                let display = *self.video_threads.keys().next().unwrap();
+                                if let Some(frames) = self.handler.ui_handler.tv_single_display_session(display)
+                                    .and_then(|id| crate::tv_surface_bridge::take_rendered_count(&id, display)) {
+                                    fps.insert(display, (frames * 1000 / elapsed as usize) as i32);
+                                }
+                            }
                             self.video_threads.iter().for_each(|(_, v)| {
                                 *v.frame_count.write().unwrap() = 0;
                             });
@@ -420,6 +488,7 @@ impl<T: InvokeUiSession> Remote<T> {
                                 fps,
                                 chroma,
                                 codec_format,
+                                tv_encoder_kind: self.tv_encoder_kind.clone(),
                                 ..Default::default()
                             });
                         }
@@ -1560,6 +1629,73 @@ impl<T: InvokeUiSession> Remote<T> {
         if custom_fps < 5 || custom_fps > 120 {
             custom_fps = 30;
         }
+        #[cfg(all(target_os = "android", feature = "flutter", feature = "tv-bridge-test"))]
+        {
+            let fast_session = if self.video_threads.len() == 1 && !self.handler.is_view_camera()
+                && !self.handler.lc.read().unwrap().record_state {
+                let display = *self.video_threads.keys().next().unwrap();
+                self.handler.ui_handler.tv_single_display_session(display)
+                    .filter(|id| crate::tv_surface_bridge::fast_for_session(id, display))
+                    .map(|id| (id, display))
+            } else { None };
+            if let Some((_id, _display)) = fast_session {
+                self.fast_surface_was_active = true;
+                // In the active hardware path, request the user's cap directly.
+                // Sender QoS remains responsible for network adaptation. The
+                // software-decoder feedback loop cannot run while it is paused.
+                // Wait for the worker to discard the startup backlog and
+                // resume at its refresh keyframe before removing the guard.
+                let ready = self.video_threads.get(&_display).map(|thread|
+                    thread.video_queue.read().unwrap().is_empty()
+                        && !*thread.discard_queue.read().unwrap()).unwrap_or(false);
+                if !ready { return; }
+                if let Some(cap) = crate::tv_rate_policy::user_cap_update(self.last_auto_fps, custom_fps) {
+                    let mut misc = Misc::new();
+                    misc.set_option(OptionMessage { custom_fps: cap as _, ..Default::default() });
+                    let mut msg = Message::new();
+                    msg.set_misc(misc);
+                    allow_err!(peer.send(&msg).await);
+                    self.last_auto_fps = Some(cap);
+                    android_video_diagnostic(&format!("hardware_user_cap_request={cap}"));
+                }
+                return;
+            }
+            // Until the first Surface frame is actually presented, retain
+            // software fallback but limit incoming work. At UHD the software
+            // decoder can block long enough for the compressed queue to fill
+            // before the Surface callback gets a chance to take over.
+            let pending = self.video_threads.len() == 1 && !self.handler.is_view_camera()
+                && !self.handler.lc.read().unwrap().record_state && {
+                    let display = *self.video_threads.keys().next().unwrap();
+                    self.handler.ui_handler.tv_single_display_session(display)
+                        .map(|id| crate::tv_surface_bridge::fast_pending_for_session(&id, display))
+                        .unwrap_or(false)
+                };
+            if pending {
+                if let Some(safe_fps) = crate::tv_rate_policy::pending_fps(self.last_auto_fps, custom_fps) {
+                    let mut misc = Misc::new();
+                    misc.set_option(OptionMessage { custom_fps: safe_fps as _, ..Default::default() });
+                    let mut msg = Message::new();
+                    msg.set_misc(misc);
+                    allow_err!(peer.send(&msg).await);
+                    android_video_diagnostic(&format!("hardware_pending_fps_request={safe_fps}"));
+                    self.last_auto_fps = Some(safe_fps);
+                }
+                return;
+            }
+            if self.fast_surface_was_active {
+                self.fast_surface_was_active = false;
+                let safe_fps = crate::tv_rate_policy::fallback_fps(custom_fps);
+                let mut misc = Misc::new();
+                misc.set_option(OptionMessage { custom_fps: safe_fps as _, ..Default::default() });
+                let mut msg = Message::new();
+                msg.set_misc(misc);
+                allow_err!(peer.send(&msg).await);
+                android_video_diagnostic(&format!("software_fallback_fps_request={safe_fps}"));
+                self.last_auto_fps = Some(safe_fps);
+                return;
+            }
+        }
         let inactive_threshold = 15;
         let max_queue_len = self
             .video_threads
@@ -1697,6 +1833,17 @@ impl<T: InvokeUiSession> Remote<T> {
         if let Ok(msg_in) = Message::parse_from_bytes(&data) {
             match msg_in.union {
                 Some(message::Union::VideoFrame(vf)) => {
+                    #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+                    {
+                        self.diag_video_messages += 1;
+                        self.diag_video_bytes += data.len();
+                        self.diag_video_frames += match &vf.union {
+                            Some(video_frame::Union::Vp8s(f)) | Some(video_frame::Union::Vp9s(f)) |
+                            Some(video_frame::Union::Av1s(f)) | Some(video_frame::Union::H264s(f)) |
+                            Some(video_frame::Union::H265s(f)) => f.frames.len(),
+                            _ => 0,
+                        };
+                    }
                     if !self.first_frame {
                         self.first_frame = true;
                         self.handler.close_success();
@@ -1704,9 +1851,33 @@ impl<T: InvokeUiSession> Remote<T> {
                         self.send_toggle_virtual_display_msg(peer).await;
                         self.send_toggle_privacy_mode_msg(peer).await;
                     }
-                    self.video_format = CodecFormat::from(&vf);
-
+                    let incoming_format = CodecFormat::from(&vf);
                     let display = vf.display as usize;
+                    #[cfg(all(target_os = "android", feature = "flutter", feature = "tv-bridge-test"))]
+                    if self.video_format != CodecFormat::Unknown && incoming_format != self.video_format
+                        && self.video_threads.len() == 1 && self.video_threads.contains_key(&display)
+                        && !self.handler.is_view_camera() && !self.handler.lc.read().unwrap().record_state {
+                        if let Some(id) = self.handler.ui_handler.tv_single_display_session(display) {
+                            if crate::tv_surface_bridge::begin_codec_switch(&id, display) {
+                                let custom = self.handler.lc.read().unwrap().custom_fps.clone();
+                                let cap = custom.lock().unwrap().unwrap_or(30);
+                                let cap = if cap < 5 || cap > 120 { 30 } else { cap };
+                                let safe = crate::tv_rate_policy::fallback_fps(cap);
+                                let mut misc = Misc::new();
+                                misc.set_option(OptionMessage { custom_fps: safe as _, ..Default::default() });
+                                let mut msg = Message::new();
+                                msg.set_misc(misc);
+                                allow_err!(peer.send(&msg).await);
+                                self.last_auto_fps = Some(safe);
+                                android_video_diagnostic(&format!("codec_switch_guard_fps={safe}"));
+                            }
+                        }
+                    }
+                    self.video_format = incoming_format;
+
+                    // Unknown and unrecognized values remain unknown; never infer
+                    // from codec capabilities or the codec name.
+                    self.tv_encoder_kind.insert(display, match vf.tv_encoder_kind { 1 | 2 => vf.tv_encoder_kind, _ => 0 });
                     if !self.video_threads.contains_key(&display) {
                         self.new_video_thread(display);
                     }
@@ -1721,6 +1892,20 @@ impl<T: InvokeUiSession> Remote<T> {
                     } else {
                         let video_queue = thread.video_queue.read().unwrap();
                         if video_queue.force_push(vf).is_some() {
+                            #[cfg(all(target_os = "android", feature = "tv-bridge-test"))]
+                            {
+                                self.diag_queue_drops += 1;
+                            }
+                            #[cfg(all(target_os = "android", feature = "flutter", feature = "tv-bridge-test"))]
+                            {
+                                // The dropped compressed frame may be referenced by
+                                // later frames. Stop the experimental surface and
+                                // wait for the requested refresh keyframe.
+                                *thread.discard_queue.write().unwrap() = true;
+                                if let Some(id) = self.handler.ui_handler.tv_single_display_session(display) {
+                                    crate::tv_surface_bridge::fail_on_queue_overflow(&id, display);
+                                }
+                            }
                             drop(video_queue);
                             self.handler.refresh_video(display as _);
                         } else {

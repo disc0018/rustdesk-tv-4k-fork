@@ -1305,6 +1305,10 @@ fn handle_one_frame(
             *encode_fail_counter = 0;
             *encoder_warmed_up = true;
             vf.display = display as _;
+            // Advertise the actual successfully constructed encoder, not the
+            // negotiated capability. The flag is frame-scoped for fallback.
+            #[cfg(feature = "tv-encoder-status")]
+            { vf.tv_encoder_kind = if encoder.is_hardware() { 1 } else { 2 }; }
             let mut msg = Message::new();
             msg.set_video_frame(vf);
             recorder
