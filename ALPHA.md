@@ -1,0 +1,64 @@
+# RustDesk TV video path: source alpha
+
+This is an experimental source alpha based on RustDesk 1.5.3. It explores a
+hardware-decoded Android video surface for remote desktops. It is not an
+official RustDesk release or a production-ready build. No binaries are
+published with this source snapshot.
+
+## Scope
+
+- Android test client: an opt-in MediaCodec surface path for H.264, H.265 and
+  AV1, with the existing software renderer as fallback. The Android test
+  application uses a separate package ID. Availability depends on the device,
+  decoder, codec, resolution and Android version.
+- The optional `tv-encoder-status` feature adds an experimental per-frame
+  encoder-status field. Clients display unknown when the sender cannot report
+  its active encoder. This protocol extension is not an upstream standard.
+- `patches/linux-vaapi/` contains separate experimental Linux sender patches
+  and their dependency patch. They are **not applied by default** to this
+  Android-focused source tree. Read that directory's README before building.
+- The Android test client includes a physical ISO keyboard workaround for
+  scan code 86 (the German `<|>` key), preserving the separate `#` key. An
+  optional `TV_MENU_SUPER_TEST` mapping lets the physical Menu key send Super
+  to the remote desktop where the TV OS intercepts the usual Super key. TV
+  menu visibility changes are included. Keys intercepted by the TV OS before
+  reaching the app cannot be forwarded by this mapping.
+
+## Observed tests and limits
+
+- Fire TV Stick 4K Max (32-bit ARM): H.264, H.265 and AV1 hardware decoding
+  and remote desktop sessions were tested; source resolution and physical
+  output resolution must be measured independently.
+- TCL Google TV (32-bit ARM, Realtek decoder): 4K AV1 and H.265 hardware
+  decoding worked after reconnecting. A live codec switch can fill the
+  compressed-frame queue and cause a software fallback; reconnecting has
+  restored hardware decoding in testing.
+- Motorola Razr 50 Ultra (ARM64): an earlier debug APK was reported to work,
+  including a live codec switch. That APK does not contain every change in
+  this source snapshot.
+- An experimental Linux AMD sender was observed encoding AV1 and H.265 through
+  VA-API. Other Linux GPU vendors and Windows sender combinations need testing.
+- On the TCL, render callbacks undercount displayed frames. The FPS overlay is
+  therefore unreliable; `?` for the sender indicates missing or unavailable
+  status rather than proof of software encoding. 6K source dimensions caused
+  a hardware decoder failure in testing.
+- There is no claim of broad device coverage, endurance, multi-session or
+  security validation. Test with noncritical systems and keep a working
+  alternative remote-access path.
+
+## Building and feedback
+
+The upstream [build instructions](README.md) remain the starting point. The
+test application uses the `tv4ktest` Android source set and the optional
+`tv-bridge-test` feature. The experimental build switches and examples are
+documented in `flutter/android/app/src/tv4ktest/README.md`. Android 32-bit ARM
+and ARM64 must be built and tested separately. The source alpha does not yet
+provide a complete reproducible, cross-platform release build recipe.
+
+Please report device model, Android and app versions, sender OS and GPU, codec,
+resolution, transport, whether the issue occurs after a fresh connection or a
+live switch, and relevant sanitized logs. Do not include passwords, server
+keys, public IP addresses, personal information or session content.
+
+The upstream project's [AGPL-3.0 license](LICENCE) applies. This source alpha
+does not grant any rights to upstream names, logos or trademarks.

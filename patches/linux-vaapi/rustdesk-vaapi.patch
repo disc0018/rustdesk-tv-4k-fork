@@ -1,0 +1,53 @@
+diff --git a/build.rs b/build.rs
+index 30e486a4b..4c98d834e 100644
+--- a/build.rs
++++ b/build.rs
+@@ -61,0 +62,6 @@ fn install_android_deps() {
++    if target_os == "linux" && std::env::var_os("CARGO_FEATURE_HWCODEC").is_some() {
++        println!("cargo:rustc-link-arg=-Wl,--no-as-needed");
++        println!("cargo:rustc-link-arg=-lswresample");
++        println!("cargo:rustc-link-arg=-lva-drm");
++        println!("cargo:rustc-link-arg=-lva");
++    }
+diff --git a/libs/scrap/src/common/hwcodec.rs b/libs/scrap/src/common/hwcodec.rs
+index 806fd10fa..eda99eafe 100644
+--- a/libs/scrap/src/common/hwcodec.rs
++++ b/libs/scrap/src/common/hwcodec.rs
+@@ -135,0 +136 @@ impl EncoderApi for HwRamEncoder {
++                DataFormat::AV1 => vf.set_av1s(frames),
+@@ -229,0 +231,5 @@ impl HwRamEncoder {
++            CodecFormat::AV1 => {
++                if let Some(v) = best.av1 {
++                    info = Some(v);
++                }
++            }
+diff --git a/src/server/video_service.rs b/src/server/video_service.rs
+index e9cee6be5..12f75062f 100644
+--- a/src/server/video_service.rs
++++ b/src/server/video_service.rs
+@@ -1160,6 +1160,19 @@ fn get_encoder_config(
+-        CodecFormat::AV1 => EncoderCfg::AOM(AomEncoderConfig {
+-            width: c.width as _,
+-            height: c.height as _,
+-            quality,
+-            keyframe_interval,
+-        }),
++        CodecFormat::AV1 => {
++            #[cfg(feature = "hwcodec")]
++            if let Some(hw) = HwRamEncoder::try_get(negotiated_codec) {
++                return EncoderCfg::HWRAM(HwRamEncoderConfig {
++                    name: hw.name,
++                    mc_name: hw.mc_name,
++                    width: c.width,
++                    height: c.height,
++                    quality,
++                    keyframe_interval,
++                });
++            }
++            EncoderCfg::AOM(AomEncoderConfig {
++                width: c.width as _,
++                height: c.height as _,
++                quality,
++                keyframe_interval,
++            })
++        },

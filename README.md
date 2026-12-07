@@ -1,3 +1,8 @@
+> **Unofficial experimental source alpha:** This fork explores an Android TV
+> hardware video path and Linux VA-API sender changes. Read [ALPHA.md](ALPHA.md)
+> for tested configurations, build status, and known limitations. Links below
+> to upstream binaries do not contain this fork's changes.
+
 <p align="center">
   <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
   <a href="#raw-steps-to-build">Build</a> •
