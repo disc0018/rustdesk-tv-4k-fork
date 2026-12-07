@@ -34,7 +34,7 @@ The TV client can connect to an ordinary RustDesk sender; installing our sender 
 
 In a Windows test with an AMD GPU, H.265 hardware encoding worked with a 4K source in the normal RustDesk sender. Our Windows sender change was made to report the encoder status to the client, not to enable H.265. AV1 hardware encoding under Windows remains untested.
 
-On our AMD Ryzen AI Max+ 395 with Ubuntu 24.04.4 LTS, the normal RustDesk Linux sender did not use the available AV1 hardware encoder. We developed separate experimental VA-API patches, after which H.265 and AV1 hardware encoding worked on that system. We tested 4K source streams with H.264, H.265 and AV1; native 4K output on a TV is a separate test. The sender patches are optional and not enabled by default. See [the Linux sender patch notes](patches/linux-vaapi/README.md).
+On our AMD Ryzen AI Max+ 395 with Ubuntu 24.04.4 LTS and kernel `7.0.0-34-generic`, the normal RustDesk Linux sender did not use the available AV1 hardware encoder. We developed separate experimental VA-API patches, after which H.265 and AV1 hardware encoding worked on that system. We tested 4K source streams with H.264, H.265 and AV1; native 4K output on a TV is a separate test. The sender patches are optional and not enabled by default. See [the Linux sender patch notes](patches/linux-vaapi/README.md).
 
 ## What is included?
 
@@ -63,7 +63,7 @@ Die Verbindung und Bedienung bleiben RustDesk. Es ist kein Sunshine-/Moonlight-S
 
 In einem Windows-Test mit einer AMD-GPU lief H.265 mit einer 4K-Quelle bereits im normalen RustDesk-Sender mit Hardware-Encoding. Unsere Windows-Anpassung ergänzt die Übermittlung des Encoderstatus für die Anzeige; sie war für H.265 nicht erforderlich. AV1-Hardware-Encoding unter Windows ist noch nicht getestet.
 
-Auf unserem AMD Ryzen AI Max+ 395 mit Ubuntu 24.04.4 LTS nutzte der normale RustDesk-Linux-Sender den vorhandenen AV1-Hardware-Encoder nicht. Dafür haben wir separate experimentelle VA-API-Patches entwickelt; damit funktionierte auf diesem System Hardware-Encoding für H.265 und AV1. Wir haben H.264, H.265 und AV1 jeweils mit einer 4K-Quelle getestet; die native 4K-Ausgabe am Fernseher ist ein eigener Test. Die Sender-Patches sind optional und nicht standardmäßig aktiviert; Details stehen in den [Linux-Sender-Hinweisen](patches/linux-vaapi/README.md).
+Auf unserem AMD Ryzen AI Max+ 395 mit Ubuntu 24.04.4 LTS und Kernel `7.0.0-34-generic` nutzte der normale RustDesk-Linux-Sender den vorhandenen AV1-Hardware-Encoder nicht. Dafür haben wir separate experimentelle VA-API-Patches entwickelt; damit funktionierte auf diesem System Hardware-Encoding für H.265 und AV1. Wir haben H.264, H.265 und AV1 jeweils mit einer 4K-Quelle getestet; die native 4K-Ausgabe am Fernseher ist ein eigener Test. Die Sender-Patches sind optional und nicht standardmäßig aktiviert; Details stehen in den [Linux-Sender-Hinweisen](patches/linux-vaapi/README.md).
 
 Zusätzlich enthält der Fork eine experimentelle HW-/SW-Anzeige für Sender und Empfänger sowie TV-Menüanpassungen. Für physische Tastaturen gibt es eine Korrektur für die deutsche `<|>`-Taste; optional kann die Menü-Taste als Super-Taste an den entfernten Rechner gesendet werden. Tasten, die das TV-Betriebssystem abfängt, erreichen die App gegebenenfalls nicht. Separate Linux-VA-API-Patches für den Sender sind ebenfalls enthalten.
 
