@@ -3908,6 +3908,7 @@ class QualityMonitorData {
   String? delay;
   String? targetBitrate;
   String? codecFormat;
+  String? tvEncoderKind;
   String? chroma;
 }
 
@@ -3979,6 +3980,12 @@ class QualityMonitorModel with ChangeNotifier {
       if (evt.containsKey('codec_format') &&
           (evt['codec_format'] as String).isNotEmpty) {
         _data.codecFormat = evt['codec_format'];
+      }
+      if (evt.containsKey('tv_encoder_kind') && (evt['tv_encoder_kind'] as String).isNotEmpty) {
+        final kinds = jsonDecode(evt['tv_encoder_kind']) as Map<String, dynamic>;
+        final display = parent.target?.ffiModel.pi.currentDisplay;
+        final kind = display == null || display == kAllDisplayValue ? null : kinds[display.toString()];
+        _data.tvEncoderKind = kind == 1 ? 'HW' : kind == 2 ? 'SW' : '?';
       }
       if (evt.containsKey('chroma') && (evt['chroma'] as String).isNotEmpty) {
         _data.chroma = evt['chroma'];

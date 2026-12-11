@@ -30,4 +30,14 @@ object FFI {
     external fun isServiceClipboardEnabled(): Boolean
     external fun setDocumentLogsEnabled(enabled: Boolean)
     external fun setInputServiceOpen(open: Boolean)
+    // Experimental TV video surface. The sink is passed as an object so JNI
+    // never depends on the application's package name.
+    external fun tvSurfaceRegister(sink: Any, session: String, display: Int, peer: String, av1HardwareTest: Boolean, fastTest: Boolean): Boolean
+    external fun tvSurfaceUnregister(sink: Any)
+    external fun tvSurfaceSetPresented(sink: Any, presented: Boolean)
+    external fun tvSurfaceReportHealthy(sink: Any, healthy: Boolean)
+    external fun tvSurfaceCountRendered(sink: Any)
+    external fun tvSurfaceInjectTestFrame(codec: Int, bytes: ByteArray, key: Boolean, ptsMs: Long)
+    external fun tvSurfaceProbeState(): Int
+    external fun tvSurfaceProbeOverflow(session: String)
 }

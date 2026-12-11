@@ -671,6 +671,21 @@ impl FlutterHandler {
 }
 
 impl InvokeUiSession for FlutterHandler {
+    #[cfg(target_os = "android")]
+    fn tv_single_display_session(&self, display: usize) -> Option<String> {
+        let handlers = self.session_handlers.read().ok()?;
+        if handlers.len() != 1 {
+            return None;
+        }
+        let (id, handler) = handlers.iter().next()?;
+        if handler.displays.len() > 1 {
+            return None;
+        }
+        if !handler.displays.is_empty() && !handler.displays.contains(&display) {
+            return None;
+        }
+        Some(id.to_string())
+    }
     // On the event stream, so that it keeps its order with the cursor_id events around it.
     fn set_cursor_data(&self, cd: CursorData) {
         let colors = cd.colors.to_vec();
@@ -734,6 +749,7 @@ impl InvokeUiSession for FlutterHandler {
                     &status.codec_format.map_or(NULL, |it| it.to_string()),
                 ),
                 ("chroma", &status.chroma.map_or(NULL, |it| it.to_string())),
+                ("tv_encoder_kind", &if status.tv_encoder_kind.is_empty() { String::new() } else { serde_json::to_string(&status.tv_encoder_kind).unwrap_or_default() }),
             ],
             &[],
         );

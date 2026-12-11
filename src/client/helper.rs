@@ -10,6 +10,7 @@ pub struct QualityStatus {
     pub delay: Option<i32>,
     pub target_bitrate: Option<i32>,
     pub codec_format: Option<CodecFormat>,
+    pub tv_encoder_kind: HashMap<usize, u32>,
     pub chroma: Option<String>,
 }
 

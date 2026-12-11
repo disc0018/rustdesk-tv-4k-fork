@@ -14,6 +14,10 @@ mod server;
 #[cfg(not(any(target_os = "ios")))]
 pub use self::server::*;
 mod client;
+#[cfg(all(target_os = "android", feature = "flutter"))]
+mod tv_surface_bridge;
+#[cfg(all(target_os = "android", feature = "flutter", feature = "tv-bridge-test"))]
+mod tv_rate_policy;
 mod lan;
 #[cfg(not(any(target_os = "ios")))]
 mod rendezvous_mediator;

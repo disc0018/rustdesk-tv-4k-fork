@@ -1,15 +1,109 @@
-name: Flutter Nightly Build
+name: TV Android nightly
 
 on:
-  schedule:
-    # schedule build every night
-    - cron: "0 0 * * *"
   workflow_dispatch:
+  push:
+    branches: [tv-1.5.5-ci]
+  schedule:
+    - cron: '0 2 * * *'
+
+permissions:
+  contents: read
 
 jobs:
-  run-flutter-nightly-build:
-    uses: ./.github/workflows/flutter-build.yml
-    secrets: inherit
-    with:
-      upload-artifact: true
-      upload-tag: "nightly"
+  android:
+    name: Android ${{ matrix.abi }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - abi: armeabi-v7a
+            target: armv7-linux-androideabi
+            platform: android-arm
+            libc: arm-linux-androideabi
+          - abi: arm64-v8a
+            target: aarch64-linux-android
+            platform: android-arm64
+            libc: aarch64-linux-android
+    env:
+      ORG_GRADLE_PROJECT_tv4kTest: 'true'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          submodules: recursive
+          persist-credentials: false
+      - name: Validate bridge inputs and restore upstream bridge
+        run: |
+          sha256sum -c ci/tv-bridge/SHA256SUMS
+          test "$(git -C libs/hbb_common rev-parse HEAD)" = 4aa4ed26519b15ede45ca3fa5b955c687b4cd3ae
+          tar -xzf ci/tv-bridge/upstream-1eb550422.tar.gz
+      - name: Check JNI policy
+        shell: bash
+        run: |
+          bad=0
+          grep -rnE --include='*.rs' 'fn Java_' src libs | grep -v 'fn Java_ffi_FFI_' && bad=1
+          grep -rl --include='*.kt' 'external fun' flutter/android | grep -vx 'flutter/android/app/src/main/kotlin/ffi.kt' && bad=1
+          grep -rn --include='*.rs' 'com/carriez' src libs && bad=1
+          test "$bad" = 0
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang cmake curl gcc-multilib g++-multilib git libclang-dev llvm-dev ninja-build nasm pkg-config openjdk-17-jdk-headless
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          channel: stable
+          flutter-version: '3.24.5'
+      - name: Apply upstream Flutter patch
+        run: git -C "$(dirname "$(dirname "$(which flutter)")")" apply "$GITHUB_WORKSPACE/.github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff"
+      - name: Fetch Dart packages with bounded retries
+        working-directory: flutter
+        run: |
+          for attempt in 1 2 3; do
+            flutter pub get --enforce-lockfile && exit 0
+            sleep "$((attempt * 30))"
+          done
+          exit 1
+      - uses: nttld/setup-ndk@ed92fe6cadad69be94a966a7ee3271275e62f779
+        id: ndk
+        with:
+          ndk-version: r28c
+          add-to-path: true
+      - uses: lukka/run-vcpkg@b1a0dd252f06b9e25b3c022a9a03bd7a427fb6a2
+        with:
+          vcpkgDirectory: /opt/artifacts/vcpkg
+          vcpkgGitCommitId: 9e593bb18ea69cc5095e012465dcd675a822ed0d
+      - name: Build native dependencies
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          ANDROID_NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
+        run: ./flutter/build_android_deps.sh '${{ matrix.abi }}'
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9
+        with:
+          toolchain: '1.75'
+          targets: ${{ matrix.target }}
+      - name: Build native TV library
+        env:
+          ANDROID_NDK_HOME: ${{ steps.ndk.outputs.ndk-path }}
+          ANDROID_NDK_ROOT: ${{ steps.ndk.outputs.ndk-path }}
+        run: |
+          cargo install cargo-ndk --version 3.1.2 --locked
+          cargo ndk --platform 21 --target '${{ matrix.target }}' build --locked --release --lib --features flutter,hwcodec,tv-bridge-test,tv-encoder-status
+          mkdir -p 'flutter/android/app/src/main/jniLibs/${{ matrix.abi }}'
+          cp 'target/${{ matrix.target }}/release/liblibrustdesk.so' 'flutter/android/app/src/main/jniLibs/${{ matrix.abi }}/librustdesk.so'
+          cp "$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/sysroot/usr/lib/${{ matrix.libc }}/libc++_shared.so" 'flutter/android/app/src/main/jniLibs/${{ matrix.abi }}/'
+      - name: Build TV APK with bounded retries
+        working-directory: flutter
+        run: |
+          for attempt in 1 2 3; do
+            flutter build apk --release --target-platform '${{ matrix.platform }}' --split-per-abi --dart-define=TV_SURFACE_TEST=true --dart-define=TV_SURFACE_HYBRID=true --dart-define=TV_SURFACE_AV1_TEST=true --dart-define=TV_SURFACE_FAST_TEST=true --dart-define=TV_MENU_SUPER_TEST=true --dart-define=TV_MENU_FADE_TEST=true && exit 0
+            sleep "$((attempt * 30))"
+          done
+          exit 1
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: rustdesk-tv-${{ matrix.abi }}
+          path: flutter/build/app/outputs/flutter-apk/app-${{ matrix.abi }}-release.apk
+          if-no-files-found: error
+          retention-days: 14

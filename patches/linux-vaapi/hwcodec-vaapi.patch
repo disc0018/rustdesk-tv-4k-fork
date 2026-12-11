@@ -1,0 +1,24 @@
+diff --git a/src/ffmpeg_ram/encode.rs b/src/ffmpeg_ram/encode.rs
+index 526905b..2e6cf17 100644
+--- a/src/ffmpeg_ram/encode.rs
++++ b/src/ffmpeg_ram/encode.rs
+@@ -256,7 +256,12 @@ impl Encoder {
+-                // remove because poor quality on one of my computer
+-                // codecs.push(CodecInfo {
+-                //     name: "hevc_vaapi".to_owned(),
+-                //     format: H265,
+-                //     priority: Priority::Good as _,
+-                //     ..Default::default()
+-                // });
++                codecs.push(CodecInfo {
++                    name: "hevc_vaapi".to_owned(),
++                    format: H265,
++                    priority: Priority::Good as _,
++                    ..Default::default()
++                });
++                codecs.push(CodecInfo {
++                    name: "av1_vaapi".to_owned(),
++                    format: AV1,
++                    priority: Priority::Good as _,
++                    ..Default::default()
++                });

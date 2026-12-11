@@ -316,6 +316,8 @@ def linux_packaging_branch():
 
 def get_features(args):
     features = ['inline'] if not args.flutter else []
+    if os.environ.get('TV_ENCODER_STATUS') == '1':
+        features.append('tv-encoder-status')
     if args.hwcodec:
         features.append('hwcodec')
     if args.vram:

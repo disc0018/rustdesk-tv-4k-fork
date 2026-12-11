@@ -1,182 +1,74 @@
-<p align="center">
-  <img src="res/logo-header.svg" alt="RustDesk - Your remote desktop"><br>
-  <a href="#raw-steps-to-build">Build</a> •
-  <a href="#how-to-build-with-docker">Docker</a> •
-  <a href="#file-structure">Structure</a> •
-  <a href="#screenshots">Screenshots</a><br>
-  [<a href="docs/README-UA.md">Українська</a>] | [<a href="docs/README-CS.md">česky</a>] | [<a href="docs/README-ZH.md">中文</a>] | [<a href="docs/README-HU.md">Magyar</a>] | [<a href="docs/README-ES.md">Español</a>] | [<a href="docs/README-FA.md">فارسی</a>] | [<a href="docs/README-FR.md">Français</a>] | [<a href="docs/README-DE.md">Deutsch</a>] | [<a href="docs/README-PL.md">Polski</a>] | [<a href="docs/README-ID.md">Indonesian</a>] | [<a href="docs/README-FI.md">Suomi</a>] | [<a href="docs/README-ML.md">മലയാളം</a>] | [<a href="docs/README-BN.md">বাংলা</a>] | [<a href="docs/README-JP.md">日本語</a>] | [<a href="docs/README-NL.md">Nederlands</a>] | [<a href="docs/README-IT.md">Italiano</a>] | [<a href="docs/README-RU.md">Русский</a>] | [<a href="docs/README-PTPT.md">Português (Portugal)</a>] | [<a href="docs/README-PTBR.md">Português (Brasil)</a>] | [<a href="docs/README-EO.md">Esperanto</a>] | [<a href="docs/README-KR.md">한국어</a>] | [<a href="docs/README-AR.md">العربي</a>] | [<a href="docs/README-VN.md">Tiếng Việt</a>] | [<a href="docs/README-DA.md">Dansk</a>] | [<a href="docs/README-GR.md">Ελληνικά</a>] | [<a href="docs/README-TR.md">Türkçe</a>] | [<a href="docs/README-NO.md">Norsk</a>] | [<a href="docs/README-RO.md">Română</a>] | [<a href="docs/README-KA.md">ქართული</a>]<br>
-  <b>We need your help to translate this README, <a href="https://github.com/rustdesk/rustdesk/tree/master/src/lang">RustDesk UI</a> and <a href="https://github.com/rustdesk/doc.rustdesk.com">RustDesk Doc</a> to your native language</b>
-</p>
+# RustDesk TV 4K — experimental video path
 
-> [!Caution]
-> **Misuse Disclaimer:** <br>
-> The developers of RustDesk do not condone or support any unethical or illegal use of this software. Misuse, such as unauthorized access, control or invasion of privacy, is strictly against our guidelines. The authors are not responsible for any misuse of the application.
+## Wozu ist diese Version?
 
+**Ein hardwarebeschleunigter 4K-Remote-Desktop-Client für geeignete TV-Boxen und TV-Sticks: So kann ein Fernseher mit RustDesk als Thin Client für einen entfernten Rechner dienen. Der Client macht die vorhandene Hardware-Decodierung von Fire TV 4K und Google TV für RustDesk nutzbar – abhängig von Gerät und unterstütztem Codec.**
 
-Chat with us: [Discord](https://discord.gg/nDceKgxnkV) | [Twitter](https://twitter.com/rustdesk) | [Reddit](https://www.reddit.com/r/rustdesk) | [YouTube](https://www.youtube.com/@rustdesk)
+Einige Google-TV- und Fire-TV-Geräte können 4K-Videos abspielen, stellen ihre Apps aber nur in Full HD dar. Der normale RustDesk-Client zeichnet den entfernten Bildschirm über diese App-Oberfläche. Auf solchen Geräten kann der Desktop deshalb nicht in echtem 4K angezeigt werden – selbst wenn der entfernte Rechner 4K sendet.
 
-[![RustDesk Server Pro](https://img.shields.io/badge/RustDesk%20Server%20Pro-Advanced%20Features-blue)](https://rustdesk.com/pricing.html)
+Unsere experimentelle Version nutzt stattdessen einen eigenen Videoausgang mit Hardware-Decodierung, ähnlich wie Moonlight. So soll die 4K-Fähigkeit geeigneter TV-Geräte auch für den entfernten Desktop nutzbar werden. H.264, H.265 und AV1 werden auf unterstützter Hardware verwendet. **Welche Geräte tatsächlich 4K ausgeben, muss noch einzeln getestet werden.**
 
-Yet another remote desktop solution, written in Rust. Works out of the box with no configuration required. You have full control of your data, with no concerns about security. You can use our rendezvous/relay server, [set up your own](https://rustdesk.com/server), or [write your own rendezvous/relay server](https://github.com/rustdesk/rustdesk-server-demo).
+Mit einer Bluetooth-Tastatur und einer Maus kann eine geeignete TV-Box so als einfacher Arbeitsplatz für einen entfernten Rechner dienen; die Unterstützung hängt vom jeweiligen Gerät und seiner Android-Version ab.
 
-![image](https://user-images.githubusercontent.com/71636191/171661982-430285f0-2e12-4b1d-9957-4a58e375304d.png)
+**Getestete AV1-Hardware-Decodierung:** Amazon Fire TV Stick 4K Max (2. Generation) und TCL 43T7B mit Google TV. Bei beiden Geräten wurde ein RustDesk-AV1-Stream über den Hardware-Decoder wiedergegeben. Der Codecwechsel während einer laufenden Sitzung bereitet auf dem TCL noch Probleme; eine native 4K-Ausgabe am Bildschirm ist separat zu prüfen.
 
-RustDesk welcomes contribution from everyone. See [CONTRIBUTING.md](docs/CONTRIBUTING.md) for help getting started.
+Die **64-Bit-ARM-Alpha** wurde auf einem Motorola Razr 50 Ultra getestet und lief nach Rückmeldung des Nutzers. Mit einer früheren Testversion wurde auf diesem Gerät auch AV1 getestet.
 
-[**FAQ**](https://github.com/rustdesk/rustdesk/wiki/FAQ)
+Die Version ist eine unabhängige Alpha und kein offizielles RustDesk-Release. Die Android-Testversionen sowie experimentelle Linux- und Windows-Sender stehen bei den [Alpha-Downloads](https://github.com/disc0018/rustdesk-tv-4k-fork/releases/tag/v0.1.0-alpha.1) bereit.
 
-[**BINARY DOWNLOAD**](https://github.com/rustdesk/rustdesk/releases)
+**An unofficial RustDesk fork for using a remote desktop on Android TV and Fire TV, with an experimental video path designed for high-resolution TV output.**
 
-[**NIGHTLY BUILD**](https://github.com/rustdesk/rustdesk/releases/tag/nightly)
+[Deutsch](#deutsch) · [Technical details and build notes](ALPHA.md) · [Original RustDesk project](https://github.com/rustdesk/rustdesk)
 
-[<img src="https://f-droid.org/badge/get-it-on.png"
-    alt="Get it on F-Droid"
-    height="80">](https://f-droid.org/en/packages/com.carriez.flutter_hbb)
-[<img src="https://flathub.org/api/badge?svg&locale=en"
-    alt="Get it on Flathub"
-    height="80">](https://flathub.org/apps/com.rustdesk.RustDesk)
+## Why this fork?
 
-## Dependencies
+RustDesk's existing Android client draws the remote desktop through the Flutter canvas rather than using a dedicated native video surface like streaming clients such as Moonlight. On some platforms this path may not benefit from hardware decoding in the same way. On some Google TV and Fire TV devices, the Android interface is rendered at 1080p even when the device can output 4K video. On those devices, a desktop drawn through that 1080p interface cannot be displayed in native 4K detail, even if the incoming stream is 4K.
 
-Desktop versions use Flutter or Sciter (deprecated) for GUI. This tutorial is for Sciter only, since it is easier and more friendly to start. Check out our [CI](https://github.com/rustdesk/rustdesk/blob/master/.github/workflows/flutter-build.yml) for building the Flutter version.
+This fork adds an experimental native Android video surface and uses MediaCodec to decode H.264, H.265 and AV1 in hardware where supported. This makes the hardware video path available to RustDesk's remote desktop and can allow a higher output resolution on compatible TVs. **Hardware decoding and actual 4K output depend on the device, codec and display mode; receiving a 4K stream alone does not prove that the screen is displaying 4K.**
 
-Please download Sciter dynamic library yourself.
+RustDesk still supplies the remote desktop connection and input. This is not a Sunshine/Moonlight stream: the new part is how the Android client decodes and displays RustDesk's video. The original renderer remains available as a fallback.
 
-[Windows](https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.win/x64/sciter.dll) |
-[Linux](https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.lnx/x64/libsciter-gtk.so) |
-[macOS](https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.osx/libsciter.dylib)
+## Sender compatibility and AMD Linux
 
-## Raw Steps to build
+The TV client can connect to an ordinary RustDesk sender; installing our sender changes is not required for the TV video path. The sender still decides how to encode video. Our optional sender-status extension adds the information needed for the TV overlay to distinguish HW/HW, SW/HW and other combinations; with an unmodified sender, its encoder status may be unknown.
 
-- Prepare your Rust development env and C++ build env
+In a Windows test with an AMD GPU, H.265 hardware encoding worked with a 4K source in the normal RustDesk sender. Our Windows sender change was made to report the encoder status to the client, not to enable H.265. AV1 hardware encoding under Windows remains untested.
 
-- Install [vcpkg](https://github.com/microsoft/vcpkg), and set `VCPKG_ROOT` env variable correctly
+On our AMD Ryzen AI Max+ 395 with Ubuntu 24.04.4 LTS and kernel `7.0.0-34-generic`, the normal RustDesk Linux sender did not use the available AV1 hardware encoder. We developed separate experimental VA-API patches, after which H.265 and AV1 hardware encoding worked on that system. We tested 4K source streams with H.264, H.265 and AV1; native 4K output on a TV is a separate test. The sender patches are optional and not enabled by default. See [the Linux sender patch notes](patches/linux-vaapi/README.md).
 
-  - Windows: vcpkg install libvpx:x64-windows-static libyuv:x64-windows-static opus:x64-windows-static aom:x64-windows-static
-  - Linux/macOS: vcpkg install libvpx libyuv opus aom
+## What is included?
 
-- run `cargo run`
+- Experimental hardware decoding of H.264, H.265 and AV1 where the Android device supports it; fallback to the original renderer.
+- Optional display of sender encoding and receiver decoding status as HW, SW or unknown when the information is available. Sender status requires a compatible sender; unknown is not a hardware/software diagnosis.
+- Android TV launcher entry, a workaround for the German physical `<|>` key, and TV-oriented menu controls.
+- Separate experimental Linux VA-API sender patches; they are not applied by default.
 
-## [Build](https://rustdesk.com/docs/en/dev/build/)
+## Alpha status
 
-## How to Build on Linux
+An Amazon Fire TV Stick 4K Max (2nd generation) and a TCL 43T7B Google TV have displayed RustDesk AV1 video using hardware decoding. An optimized 32-bit test build is running on the TCL. The ARM64 alpha was reported to run on a Motorola Razr 50 Ultra; an earlier ARM64 build was also tested with AV1 on that device. Devices, codecs and resolutions still need broader testing; physical 4K output on every tested TV has not been established.
 
-### Ubuntu 18 (Debian 10)
+On the TCL, switching codecs during a session can overflow the video queue and cause a software fallback. Reconnecting restored hardware decoding in our tests. The FPS display can also undercount on this device. These are experimental builds, not an official RustDesk release. Get the Android test builds from the [alpha release](https://github.com/disc0018/rustdesk-tv-4k-fork/releases/tag/v0.1.0-alpha.1); upstream RustDesk downloads do not contain these changes. See [ALPHA.md](ALPHA.md) for precise test results, limitations and build information.
 
-```sh
-sudo apt install -y zip g++ gcc git curl wget nasm yasm libgtk-3-dev clang libxcb-randr0-dev libxdo-dev \
-        libxfixes-dev libxcb-shape0-dev libxcb-xfixes0-dev libasound2-dev libpulse-dev cmake make \
-        libclang-dev ninja-build libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev
-```
+## Deutsch
 
-### openSUSE Tumbleweed
+**Ein inoffizieller RustDesk-Fork für Android TV und Fire TV mit einem experimentellen Videopfad für hochauflösende TV-Ausgabe.**
 
-```sh
-sudo zypper install gcc-c++ git curl wget nasm yasm gcc gtk3-devel clang libxcb-devel libXfixes-devel cmake alsa-lib-devel gstreamer-devel gstreamer-plugins-base-devel xdotool-devel
-```
+Der bisherige Android-Client von RustDesk zeichnet den entfernten Desktop über den Flutter-Canvas. Er verwendet dafür keine eigene native Videofläche wie etwa der Streaming-Client Moonlight. Auf manchen Plattformen kann dieser Darstellungsweg die Hardware-Decodierung nicht auf die gleiche Weise nutzen. Bei einigen Google-TV- und Fire-TV-Geräten wird die Android-Oberfläche nur in Full HD dargestellt, obwohl das Gerät 4K-Videos ausgeben kann. Auf diesen Geräten ist eine native 4K-Darstellung des über die Full-HD-Oberfläche gezeichneten Desktops nicht möglich – auch dann nicht, wenn der empfangene Stream bereits 4K hat.
 
-### Fedora 28 (CentOS 8)
+Unser Fork ergänzt eine experimentelle native Android-Videofläche und nutzt MediaCodec, um H.264, H.265 und AV1 auf unterstützten Geräten per Hardware zu decodieren. Damit steht RustDesk der Hardware-Videopfad zur Verfügung; auf geeigneten Fernsehern kann das eine höhere Ausgabeauflösung ermöglichen. **Ob Hardware-Decodierung und tatsächliche 4K-Ausgabe funktionieren, hängt von Gerät, Codec und Anzeigemodus ab und muss separat geprüft werden.**
 
-```sh
-sudo yum -y install gcc-c++ git curl wget nasm yasm gcc gtk3-devel clang libxcb-devel libxdo-devel libXfixes-devel pulseaudio-libs-devel cmake alsa-lib-devel gstreamer1-devel gstreamer1-plugins-base-devel
-```
+Die Verbindung und Bedienung bleiben RustDesk. Es ist kein Sunshine-/Moonlight-Stream; geändert wird die Darstellung des RustDesk-Videos auf Android. Die bisherige Darstellung bleibt als Rückfallmöglichkeit erhalten.
 
-### Arch (Manjaro)
+**Sender und AMD unter Linux:** Der TV-Client funktioniert grundsätzlich auch mit einem normalen RustDesk-Sender; unsere Senderänderungen sind für den TV-Videopfad nicht erforderlich. Der Sender entscheidet weiterhin über die Codierung. Unsere optionale Erweiterung übermittelt zusätzlich den Encoderstatus für Anzeigen wie `HW/HW` oder `SW/HW`; bei einem unveränderten Sender kann dieser Status unbekannt bleiben.
 
-```sh
-sudo pacman -Syu --needed unzip git cmake gcc curl wget yasm nasm zip make pkg-config clang gtk3 xdotool libxcb libxfixes alsa-lib pipewire
-```
+In einem Windows-Test mit einer AMD-GPU lief H.265 mit einer 4K-Quelle bereits im normalen RustDesk-Sender mit Hardware-Encoding. Unsere Windows-Anpassung ergänzt die Übermittlung des Encoderstatus für die Anzeige; sie war für H.265 nicht erforderlich. AV1-Hardware-Encoding unter Windows ist noch nicht getestet.
 
-### Install vcpkg
+Auf unserem AMD Ryzen AI Max+ 395 mit Ubuntu 24.04.4 LTS und Kernel `7.0.0-34-generic` nutzte der normale RustDesk-Linux-Sender den vorhandenen AV1-Hardware-Encoder nicht. Dafür haben wir separate experimentelle VA-API-Patches entwickelt; damit funktionierte auf diesem System Hardware-Encoding für H.265 und AV1. Wir haben H.264, H.265 und AV1 jeweils mit einer 4K-Quelle getestet; die native 4K-Ausgabe am Fernseher ist ein eigener Test. Die Sender-Patches sind optional und nicht standardmäßig aktiviert; Details stehen in den [Linux-Sender-Hinweisen](patches/linux-vaapi/README.md).
 
-```sh
-git clone https://github.com/microsoft/vcpkg
-cd vcpkg
-git checkout 2023.04.15
-cd ..
-vcpkg/bootstrap-vcpkg.sh
-export VCPKG_ROOT=$HOME/vcpkg
-vcpkg/vcpkg install libvpx libyuv opus aom
-```
+Zusätzlich enthält der Fork eine experimentelle HW-/SW-Anzeige für Sender und Empfänger sowie TV-Menüanpassungen. Für physische Tastaturen gibt es eine Korrektur für die deutsche `<|>`-Taste; optional kann die Menü-Taste als Super-Taste an den entfernten Rechner gesendet werden. Tasten, die das TV-Betriebssystem abfängt, erreichen die App gegebenenfalls nicht. Separate Linux-VA-API-Patches für den Sender sind ebenfalls enthalten.
 
-### Fix libvpx (For Fedora)
+**Stand:** Hardware-Wiedergabe wurde auf Fire TV und TCL Google TV getestet. Auf dem TCL kann der Codecwechsel während der Sitzung noch auf Software zurückfallen; erneutes Verbinden half im Test. Die ARM64-Alpha lief laut Nutzerrückmeldung auf dem Motorola Razr 50 Ultra. Die Ergebnisse und Einschränkungen stehen in [ALPHA.md](ALPHA.md).
 
-```sh
-cd vcpkg/buildtrees/libvpx/src
-cd *
-./configure
-sed -i 's/CFLAGS+=-I/CFLAGS+=-fPIC -I/g' Makefile
-sed -i 's/CXXFLAGS+=-I/CXXFLAGS+=-fPIC -I/g' Makefile
-make
-cp libvpx.a $HOME/vcpkg/installed/x64-linux/lib/
-cd
-```
+## Source and licence
 
-### Build
-
-```sh
-curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
-source $HOME/.cargo/env
-git clone --recurse-submodules https://github.com/rustdesk/rustdesk
-cd rustdesk
-mkdir -p target/debug
-wget https://raw.githubusercontent.com/c-smile/sciter-sdk/master/bin.lnx/x64/libsciter-gtk.so
-mv libsciter-gtk.so target/debug
-VCPKG_ROOT=$HOME/vcpkg cargo run
-```
-
-## How to build with Docker
-
-Begin by cloning the repository and building the Docker container:
-
-```sh
-git clone https://github.com/rustdesk/rustdesk
-cd rustdesk
-git submodule update --init --recursive
-docker build -t "rustdesk-builder" .
-```
-
-Then, each time you need to build the application, run the following command:
-
-```sh
-docker run --rm -it -v $PWD:/home/user/rustdesk -v rustdesk-git-cache:/home/user/.cargo/git -v rustdesk-registry-cache:/home/user/.cargo/registry -e PUID="$(id -u)" -e PGID="$(id -g)" rustdesk-builder
-```
-
-Note that the first build may take longer before dependencies are cached, subsequent builds will be faster. Additionally, if you need to specify different arguments to the build command, you may do so at the end of the command in the `<OPTIONAL-ARGS>` position. For instance, if you wanted to build an optimized release version, you would run the command above followed by `--release`. The resulting executable will be available in the target folder on your system, and can be run with:
-
-```sh
-target/debug/rustdesk
-```
-
-Or, if you're running a release executable:
-
-```sh
-target/release/rustdesk
-```
-
-Please ensure that you run these commands from the root of the RustDesk repository, or the application may not find the required resources. Also note that other cargo subcommands such as `install` or `run` are not currently supported via this method as they would install or run the program inside the container instead of the host.
-
-## File Structure
-
-- **[libs/hbb_common](https://github.com/rustdesk/hbb_common)**: config, tcp/udp wrapper, and some other utility functions shared with the server
-- **[libs/base](https://github.com/rustdesk/rustdesk/tree/master/libs/base)**: protobuf, fs functions for file transfer, keyboard and platform code used only by this app
-- **[libs/scrap](https://github.com/rustdesk/rustdesk/tree/master/libs/scrap)**: screen capture and video codecs
-- **[libs/enigo](https://github.com/rustdesk/rustdesk/tree/master/libs/enigo)**: platform specific keyboard/mouse control
-- **[libs/clipboard](https://github.com/rustdesk/rustdesk/tree/master/libs/clipboard)**: file copy and paste implementation for Windows, Linux, macOS.
-- **[src/ui](https://github.com/rustdesk/rustdesk/tree/master/src/ui)**: obsolete Sciter UI (deprecated)
-- **[src/server](https://github.com/rustdesk/rustdesk/tree/master/src/server)**: audio/clipboard/input/video services, and network connections
-- **[src/client.rs](https://github.com/rustdesk/rustdesk/tree/master/src/client.rs)**: start a peer connection
-- **[src/rendezvous_mediator.rs](https://github.com/rustdesk/rustdesk/tree/master/src/rendezvous_mediator.rs)**: Communicate with [rustdesk-server](https://github.com/rustdesk/rustdesk-server), wait for remote direct (TCP hole punching) or relayed connection
-- **[src/platform](https://github.com/rustdesk/rustdesk/tree/master/src/platform)**: platform specific code
-- **[flutter](https://github.com/rustdesk/rustdesk/tree/master/flutter)**: Flutter code for desktop and mobile
-
-## Screenshots
-
-![Connection Manager](https://github.com/rustdesk/rustdesk/assets/28412477/db82d4e7-c4bc-4823-8e6f-6af7eadf7651)
-
-![Connected to a Windows PC](https://github.com/rustdesk/rustdesk/assets/28412477/9baa91e9-3362-4d06-aa1a-7518edcbd7ea)
-
-![File Transfer](https://github.com/rustdesk/rustdesk/assets/28412477/39511ad3-aa9a-4f8c-8947-1cce286a46ad)
-
-![TCP Tunneling](https://github.com/rustdesk/rustdesk/assets/28412477/78e8708f-e87e-4570-8373-1360033ea6c5)
-
+This independent project is based on [RustDesk](https://github.com/rustdesk/rustdesk), developed by its respective contributors. It is not affiliated with or endorsed by the RustDesk project. The upstream [AGPL-3.0 licence](LICENCE) applies; the licence does not grant rights to upstream trademarks. The original README is preserved for reference in [README-UPSTREAM.md](README-UPSTREAM.md); its links and release downloads refer to upstream RustDesk, not this fork.

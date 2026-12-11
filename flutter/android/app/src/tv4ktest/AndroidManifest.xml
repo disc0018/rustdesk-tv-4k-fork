@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <application android:label="RustDesk TV Test" android:banner="@drawable/tv_test_banner" tools:replace="android:label">
+        <receiver android:name="com.carriez.flutter_hbb.BootReceiver"
+            android:enabled="false" tools:replace="android:enabled" />
+        <activity android:name="com.carriez.flutter_hbb.MainActivity">
+            <intent-filter tools:node="removeAll" />
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity>
+        <activity android:name="com.carriez.flutter_hbb.TvSurfaceProbeActivity"
+            android:exported="true" />
+    </application>
+</manifest>

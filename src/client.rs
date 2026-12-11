@@ -3441,12 +3441,18 @@ impl LoginConfigHandler {
     }
 
     pub fn get_supported_decoding(&self) -> SupportedDecoding {
-        Decoder::supported_decodings(
+        let mut decoding = Decoder::supported_decodings(
             Some(&self.id),
             use_texture_render(),
             self.adapter_luid,
             &self.mark_unsupported,
-        )
+        );
+        #[cfg(all(target_os = "android", feature = "flutter", feature = "tv-bridge-test"))]
+        if crate::tv_surface_bridge::av1_test_for_peer(&self.id)
+            && !self.mark_unsupported.contains(&CodecFormat::AV1) {
+            decoding.ability_av1 = 1;
+        }
+        decoding
     }
 
     /// Parse the image quality option.
@@ -3903,12 +3909,7 @@ impl LoginConfigHandler {
     }
 
     pub fn update_supported_decodings(&self) -> Message {
-        let decoding = scrap::codec::Decoder::supported_decodings(
-            Some(&self.id),
-            use_texture_render(),
-            self.adapter_luid,
-            &self.mark_unsupported,
-        );
+        let decoding = self.get_supported_decoding();
         let mut misc = Misc::new();
         misc.set_option(OptionMessage {
             supported_decoding: hbb_common::protobuf::MessageField::some(decoding),
@@ -4015,6 +4016,8 @@ pub fn start_video_thread<F, T>(
         sync_cpu_usage();
         get_hwcodec_config();
         let mut video_handler = None;
+        #[cfg(all(target_os = "android", feature = "flutter", feature = "tv-bridge-test"))]
+        let mut was_fast_surface = false;
         let mut count = 0;
         let mut duration = std::time::Duration::ZERO;
         let mut skip_beginning = 0;
@@ -4043,6 +4046,57 @@ pub fn start_video_thread<F, T>(
                             }
                         };
                         let display = vf.display as usize;
+                        #[cfg(all(target_os = "android", feature = "flutter", feature = "tv-bridge-test"))]
+                        let mut fast_surface = false;
+                        #[cfg(all(target_os = "android", feature = "flutter"))]
+                        if crate::tv_surface_bridge::is_active() {
+                            if let Some(id) = session.ui_handler.tv_single_display_session(display) {
+                                crate::tv_surface_bridge::forward(&id, display, &vf);
+                                #[cfg(feature = "tv-bridge-test")]
+                                {
+                                    let lc = session.lc.read().unwrap();
+                                    fast_surface = !is_view_camera && !lc.record_state &&
+                                        crate::tv_surface_bridge::fast_or_switching_for_session(&id, display);
+                                }
+                            }
+                        }
+                        #[cfg(all(target_os = "android", feature = "flutter", feature = "tv-bridge-test"))]
+                        {
+                            if fast_surface {
+                                if !was_fast_surface {
+                                    video_handler = None;
+                                    *fps.write().unwrap() = None;
+                                    was_fast_surface = true;
+                                    io_loop::android_video_diagnostic("software_decoder_paused_for_surface");
+                                    // A slow software decoder may have accumulated old
+                                    // dependent frames. Do not burst that backlog into the
+                                    // small hardware queue: discard it deliberately and
+                                    // wait for a newly requested keyframe instead.
+                                    let pending = video_queue.read().unwrap().len();
+                                    if pending > 0 {
+                                        *discard_queue.write().unwrap() = true;
+                                        let q = video_queue.read().unwrap();
+                                        let mut discarded = 0;
+                                        while q.pop().is_some() { discarded += 1; }
+                                        drop(q);
+                                        io_loop::android_video_diagnostic(&format!(
+                                            "surface_transition_discarded={discarded} request_keyframe=1"));
+                                        session.refresh_video(display as _);
+                                    }
+                                }
+                                continue;
+                            }
+                            if was_fast_surface {
+                                was_fast_surface = false;
+                                io_loop::android_video_diagnostic("software_decoder_restoring_after_surface");
+                                video_handler = None;
+                                *fps.write().unwrap() = None;
+                                count = 0;
+                                duration = std::time::Duration::ZERO;
+                                skip_beginning = 0;
+                                session.refresh_video(display as _);
+                            }
+                        }
                         let start = std::time::Instant::now();
                         let format = CodecFormat::from(&vf);
                         if video_handler.is_none() {

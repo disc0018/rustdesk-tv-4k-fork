@@ -560,7 +560,8 @@ class IOSDraggableState extends State<IOSDraggable> {
 
 class QualityMonitor extends StatelessWidget {
   final QualityMonitorModel qualityMonitorModel;
-  QualityMonitor(this.qualityMonitorModel);
+  QualityMonitor(this.qualityMonitorModel, {this.rendererStatus});
+  final String? rendererStatus;
 
   Widget _row(String info, String? value, {Color? rightColor}) {
     return Row(
@@ -604,7 +605,9 @@ class QualityMonitor extends StatelessWidget {
                       _row("Target Bitrate",
                           "${qualityMonitorModel.data.targetBitrate ?? '-'}kb"),
                       _row(
-                          "Codec", qualityMonitorModel.data.codecFormat ?? '-'),
+                          "Codec", rendererStatus == null
+                              ? qualityMonitorModel.data.codecFormat ?? '-'
+                              : "${qualityMonitorModel.data.codecFormat ?? '-'} ${qualityMonitorModel.data.tvEncoderKind ?? '?'}/$rendererStatus"),
                       _row("Chroma", qualityMonitorModel.data.chroma ?? '-'),
                       if (qualityMonitorModel.webrtcTransport != null)
                         _row("Transport",

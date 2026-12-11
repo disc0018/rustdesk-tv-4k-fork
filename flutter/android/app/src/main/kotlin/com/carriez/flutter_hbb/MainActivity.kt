@@ -12,6 +12,7 @@ import ffi.FFI
 import android.app.Activity
 import android.content.ComponentName
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.content.Intent
 import android.content.ServiceConnection
 import android.content.ClipboardManager
@@ -37,6 +38,7 @@ import org.json.JSONObject
 import com.hjq.permissions.XXPermissions
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.android.FlutterView
+import io.flutter.embedding.android.KeyboardMap
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import kotlin.concurrent.thread
@@ -56,6 +58,9 @@ class MainActivity : FlutterActivity() {
     private val channelTag = "mChannel"
     private val logTag = "mMainActivity"
     private var mainService: MainService? = null
+    private var tvRemoteMenuChannel: MethodChannel? = null
+    private var tvRemoteMenuEnabled = false
+    private var tvRemoteMenuDown = false
     private sealed class PendingPicker {
         data class ImportFiles(val result: MethodChannel.Result) : PendingPicker()
         data class ExportFile(val source: File, val result: MethodChannel.Result) : PendingPicker()
@@ -80,7 +85,23 @@ class MainActivity : FlutterActivity() {
     private val audioRecordHandle = AudioRecordHandle(this, { false }, { isAudioStart })
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        if (packageName.endsWith(".tv4ktest")) {
+            TvIsoKeyboardMapping.install(KeyboardMap.scanCodeToPhysical)
+        }
         super.configureFlutterEngine(flutterEngine)
+        if (packageName.endsWith(".tv4ktest")) {
+            tvRemoteMenuChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rustdesk_tv_remote_menu").also { channel ->
+                channel.setMethodCallHandler { call, result ->
+                    if (call.method == "setEnabled") {
+                        tvRemoteMenuEnabled = call.arguments == true
+                        result.success(null)
+                    } else result.notImplemented()
+                }
+            }
+            val surfaceChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "rustdesk_tv_surface")
+            flutterEngine.platformViewsController.registry.registerViewFactory(
+                "rustdesk_tv_surface", TvSurfaceFactory(surfaceChannel))
+        }
         if (MainService.isReady) {
             Intent(activity, MainService::class.java).also {
                 bindService(it, serviceConnection, Context.BIND_AUTO_CREATE)
@@ -112,6 +133,27 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (event.keyCode == KeyEvent.KEYCODE_MENU && event.device?.name == "Amazon Fire TV Remote") {
+            if (tvRemoteMenuChannel != null) {
+                Log.i("RustDeskTvMenuProbe", "remote menu action=${event.action} enabled=$tvRemoteMenuEnabled")
+            }
+            if (event.action == KeyEvent.ACTION_DOWN && tvRemoteMenuEnabled) {
+                if (!tvRemoteMenuDown && event.repeatCount == 0) {
+                    tvRemoteMenuDown = true
+                    tvRemoteMenuChannel?.invokeMethod("toggle", null)
+                }
+                return true
+            }
+            if (event.action == KeyEvent.ACTION_UP && tvRemoteMenuDown) {
+                tvRemoteMenuDown = false
+                return true
+            }
+        }
+        if ((applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0 &&
+            packageName.endsWith(".tv4ktest") &&
+            (event.keyCode == KeyEvent.KEYCODE_META_LEFT || event.keyCode == KeyEvent.KEYCODE_META_RIGHT)) {
+            Log.i("RustDeskTvKeyProbe", "meta keyCode=${event.keyCode} scanCode=${event.scanCode} action=${event.action} repeat=${event.repeatCount}")
+        }
         if (event.action == KeyEvent.ACTION_DOWN &&
             KeyEvent.isModifierKey(event.keyCode) && currentFocus == null) {
             // Android can drop modifier-first input when the native view has no focus.
